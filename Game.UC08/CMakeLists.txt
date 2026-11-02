@@ -1,0 +1,16 @@
+add_library(NFSMODSDK_UC08 STATIC
+        src/ExecutableProfile.cpp
+        src/Language.cpp
+        src/NativeAttrib.cpp
+        src/NativeCars.cpp
+        src/NativeClasses.cpp
+        src/NativeMenu.cpp
+        src/NativePatch.cpp
+        src/NativeProfile.cpp
+)
+add_library(NFSMODSDK::UC08 ALIAS NFSMODSDK_UC08)
+target_include_directories(NFSMODSDK_UC08 PUBLIC include)
+target_link_libraries(NFSMODSDK_UC08 PUBLIC NFSMODSDK_Core)
+nfsmodsdk_configure_target(NFSMODSDK_UC08)
+set_target_properties(NFSMODSDK_UC08 PROPERTIES CXX_EXTENSIONS NO)
+nfsmodsdk_add_header_check(NFSMODSDK_UC08 "${CMAKE_CURRENT_SOURCE_DIR}/include")
