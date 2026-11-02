@@ -5,7 +5,6 @@
 
 namespace NFSMODSDK::MW05::layout
 {
-inline constexpr std::size_t VehicleAiGoal = 0x78;
 inline constexpr std::size_t IntrusiveListNext = 0;
 inline constexpr std::size_t GenericMessageExtent = 0x44;
 inline constexpr std::size_t GenericMessageFirstLine = 0x3C;
@@ -23,12 +22,9 @@ inline constexpr std::size_t NativeVectorAlignment = 16;
 
 inline constexpr std::size_t AttributeInstanceCollection = 4;
 inline constexpr std::size_t AttributeInstanceCollectionExtent = 8;
-inline constexpr std::size_t SimableHandle = 8;
-inline constexpr std::size_t SimableHandleExtent = 12;
 inline constexpr std::size_t ActiveVehicleListSize = 16;
 inline constexpr std::size_t ActiveVehicleListCount = 12;
 inline constexpr std::size_t ActiveVehicleListData = 4;
-inline constexpr std::size_t RacerRankParticipant = 4;
 
 inline constexpr std::size_t VehicleAudioDiagnosticA0 = 0xA0u;
 inline constexpr std::size_t VehicleAudioDiagnostic90 = 0x90;
@@ -56,8 +52,6 @@ inline constexpr std::size_t SimParamSize = 0x10;
 inline constexpr std::size_t VehicleParamsSize = 0x30;
 inline constexpr std::size_t WorldCollisionResultSize = 0x58;
 
-inline constexpr std::size_t SimableKilled = 0x1C;
-inline constexpr std::size_t SimableKilledExtent = 0x1D;
 inline constexpr std::size_t HudPursuitBoardSize = 0xD8u;
 inline constexpr std::size_t HudBustedMeterSize = 0x58u;
 inline constexpr std::size_t HudBustedMeterVisible = 0x38u;
@@ -138,32 +132,15 @@ inline constexpr std::size_t FECareerRecordStride = 0x38u;
 inline constexpr std::size_t FECareerRecordCount = 25u;
 // cFrontendDatabase::CaptureCarStable copies this complete native block.
 inline constexpr std::size_t FEPlayerCarDatabaseSize = 0x8CC8u;
-inline constexpr std::size_t RaceInfo = 0x18u;
-inline constexpr std::size_t RaceInfoStride = 0x194u;
-inline constexpr std::size_t RaceCount = 0x1958u;
 // GRaceStatus::mIsLoading. World transitions set this before mPlayMode or
 // PlayerCar change, so police-player activities must stop publishing native
 // pursuit and SoundAI state as soon as this byte becomes non-zero.
-inline constexpr std::size_t RaceIsLoading = 0x195Cu;
-inline constexpr std::size_t RacePlayMode = 0x1960u;
-inline constexpr std::size_t RaceContext = 0x1964u;
-inline constexpr std::size_t RaceParameters = 0x1968u;
 // Set by GRaceStatus::StartRaceTimer (speed.exe 0x5FDFF0) only when the
 // pre-race NIS/countdown has handed control to the live race.  mPlayMode and
 // mActivelyRacing become true earlier, while skipping the NIS can still tear
 // down and recreate vehicle activities.
-inline constexpr std::size_t RaceTimerRunning = 0x1978u;
-inline constexpr std::size_t RaceActivelyRacing = 0x198Au;
 inline constexpr std::size_t RacerSimable = 0x00u;
-inline constexpr std::size_t RacerRanking = 0x10u;
 inline constexpr std::size_t RacerPercentComplete = 0x18u;
-inline constexpr std::size_t RacerKnockedOut = 0x1Cu;
-inline constexpr std::size_t RacerTotalled = 0x1Du;
-inline constexpr std::size_t RacerEngineBlown = 0x1Eu;
-inline constexpr std::size_t RacerBusted = 0x1Fu;
-inline constexpr std::size_t RacerChallengeComplete = 0x20u;
-inline constexpr std::size_t RacerFinished = 0x21u;
-inline constexpr std::size_t RacerDidNotFinish = 0x190u;
 inline constexpr std::size_t PursuitTargetSimable = 0x1Cu;
 inline constexpr std::size_t PursuitTargetActive = 0x2Cu;
 inline constexpr std::size_t PursuitTargetPosition = 0x10u;
@@ -322,7 +299,6 @@ inline constexpr std::size_t EaxCopObjectSize = 0x74u;
 inline constexpr std::size_t AiCopPursuitInterfaceDelta = 0x70Cu;
 // AIVehicle::mPursuit. IVehicleAI::GetPursuit (slot 40, 0x431D70)
 // returns this field for PlayerCar, AICopCar and AI racers alike.
-inline constexpr std::size_t VehicleAiPursuit = 0x70u;
 inline constexpr std::size_t HudGenericMessage = 0x2F0u;
 inline constexpr std::size_t HudLeaderBoard = 0x2FCu;
 inline constexpr std::size_t HudPursuitBoard = 0x300u;
@@ -438,5 +414,4 @@ inline constexpr std::size_t LeaderBoardRowCount = 4u;
 inline constexpr std::size_t HudMinimapColorCycle = 0xC0u;
 inline constexpr std::size_t HudMinimapPlayerMarker = 0x90u;
 inline constexpr std::size_t HudMinimapPlayerMarkerOverlay = 0x94u;
-inline constexpr std::size_t RacerPublishedRanking = RacerRanking + sizeof(int);
 } // namespace NFSMODSDK::MW05::layout

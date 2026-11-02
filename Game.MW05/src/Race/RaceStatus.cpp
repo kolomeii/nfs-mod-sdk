@@ -1,4 +1,5 @@
 #include <NFSMODSDK/Game.MW05/Race/RaceStatus.h>
+#include <NFSMODSDK/Game.MW05/Race/GRaceStatus.h>
 #include <NFSMODSDK/Game.MW05/Career/RaceBin.h>
 #include <NFSMODSDK/Game.MW05/Career/CareerRaceAbi.h>
 #include <NFSMODSDK/Game.MW05/Common.h>
@@ -57,11 +58,8 @@ GRacerInfo::NativeType* GRacerInfo::GetNativeObject() const
     {
         return nullptr;
     }
-    auto* record = reinterpret_cast<std::uint8_t*>(m_pRaceStatus) + MW05::layout::RaceInfo + m_nIndex *
-                   MW05::layout::RaceInfoStride;
-    return GameMemory::IsReadable(record, MW05::layout::RaceInfoStride)
-               ? reinterpret_cast<NativeType*>(record)
-               : nullptr;
+    auto* record = &m_pRaceStatus->mRaceInfo[m_nIndex];
+    return GameMemory::IsReadable(record, sizeof(native::GRacerInfo)) ? record : nullptr;
 }
 
 int GRacerInfo::GetIndex() const
@@ -76,37 +74,37 @@ native::ISimable* GRacerInfo::GetSimable() const
 
 bool GRacerInfo::IsKnockedOut() const
 {
-    return ReadFlag(MW05::layout::RacerKnockedOut);
+    return ReadFlag(offsetof(native::GRacerInfo, mKnockedOut));
 }
 
 bool GRacerInfo::IsTotalled() const
 {
-    return ReadFlag(MW05::layout::RacerTotalled);
+    return ReadFlag(offsetof(native::GRacerInfo, mTotalled));
 }
 
 bool GRacerInfo::IsEngineBlown() const
 {
-    return ReadFlag(MW05::layout::RacerEngineBlown);
+    return ReadFlag(offsetof(native::GRacerInfo, mEngineBlown));
 }
 
 bool GRacerInfo::IsBusted() const
 {
-    return ReadFlag(MW05::layout::RacerBusted);
+    return ReadFlag(offsetof(native::GRacerInfo, mBusted));
 }
 
 bool GRacerInfo::IsChallengeComplete() const
 {
-    return ReadFlag(MW05::layout::RacerChallengeComplete);
+    return ReadFlag(offsetof(native::GRacerInfo, mChallengeComplete));
 }
 
 bool GRacerInfo::IsFinished() const
 {
-    return ReadFlag(MW05::layout::RacerFinished);
+    return ReadFlag(offsetof(native::GRacerInfo, mFinished));
 }
 
 bool GRacerInfo::DidNotFinish() const
 {
-    return ReadFlag(MW05::layout::RacerDidNotFinish);
+    return ReadFlag(offsetof(native::GRacerInfo, mDidNotFinish));
 }
 
 bool GRacerInfo::IsDisabled() const
@@ -131,23 +129,23 @@ bool GRacerInfo::PublishBustedDidNotFinish() const
     // but calling Game_NotifyRaceFinished with the arrested Simable re-enters
     // finish-line code that assumes a live racer and corrupts its async UI
     // work item. Publish only the two result flags consumed by standings.
-    return WriteFlag(MW05::layout::RacerBusted, true) && WriteFlag(MW05::layout::RacerDidNotFinish, true);
+    return WriteFlag(offsetof(native::GRacerInfo, mBusted), true) && WriteFlag(offsetof(native::GRacerInfo, mDidNotFinish), true);
 }
 
 bool GRacerInfo::PublishFinished() const
 {
-    return WriteFlag(MW05::layout::RacerFinished, true) && WriteFlag(MW05::layout::RacerDidNotFinish, false);
+    return WriteFlag(offsetof(native::GRacerInfo, mFinished), true) && WriteFlag(offsetof(native::GRacerInfo, mDidNotFinish), false);
 }
 
 bool GRacerInfo::PublishDidNotFinish() const
 {
-    return WriteFlag(MW05::layout::RacerFinished, false) && WriteFlag(MW05::layout::RacerDidNotFinish, true);
+    return WriteFlag(offsetof(native::GRacerInfo, mFinished), false) && WriteFlag(offsetof(native::GRacerInfo, mDidNotFinish), true);
 }
 
 int GRacerInfo::GetRanking() const
 {
     const auto* record = GetNativeObject();
-    return record ? MW05::GetField<int>(record, MW05::layout::RacerRanking) : 0;
+    return record ? record->mRanking : 0;
 }
 
 bool GRacerInfo::SetRanking(int ranking) const
@@ -157,27 +155,22 @@ bool GRacerInfo::SetRanking(int ranking) const
     {
         return false;
     }
-    MW05::GetField<int>(record, MW05::layout::RacerRanking) = ranking;
+    record->mRanking = ranking;
     // UpdateRanks writes +0x14 only for a ranked participant (+0x04).
-    MW05::GetField<int>(record, MW05::layout::RacerPublishedRanking) = MW05::GetField<int>(
-                                                                        record,
-                                                                        MW05::layout::RacerRankParticipant
-                                                                    )
-                                                                        ? ranking
-                                                                        : 0;
+    record->mPublishedRanking = record->mRankParticipant ? ranking : 0;
     return true;
 }
 
 bool GRacerInfo::ReadFlag(std::size_t nOffset) const
 {
     const auto* record = GetNativeObject();
-    return record && nOffset < MW05::layout::RaceInfoStride && MW05::GetField<std::uint8_t>(record, nOffset) != 0;
+    return record && nOffset < sizeof(native::GRacerInfo) && MW05::GetField<std::uint8_t>(record, nOffset) != 0;
 }
 
 bool GRacerInfo::WriteFlag(std::size_t nOffset, bool bValue) const
 {
     auto* record = GetNativeObject();
-    if (!record || nOffset >= MW05::layout::RaceInfoStride)
+    if (!record || nOffset >= sizeof(native::GRacerInfo))
     {
         return false;
     }
@@ -200,7 +193,7 @@ GRaceStatus GRaceStatus::Get()
 
 bool GRaceStatus::IsValid() const
 {
-    return GameMemory::IsReadable(m_pNativeStatus, MW05::layout::RaceActivelyRacing + 1);
+    return GameMemory::IsReadable(m_pNativeStatus, offsetof(native::GRaceStatus, mActivelyRacing) + 1);
 }
 
 GRaceStatus::NativeType* GRaceStatus::GetNativeObject() const
@@ -210,7 +203,7 @@ GRaceStatus::NativeType* GRaceStatus::GetNativeObject() const
 
 bool GRaceStatus::IsLoading() const
 {
-    return IsValid() && MW05::GetField<const std::uint8_t>(m_pNativeStatus, MW05::layout::RaceIsLoading) != 0;
+    return IsValid() && m_pNativeStatus->mIsLoading != 0;
 }
 
 ERacePlayMode GRaceStatus::GetPlayMode() const
@@ -219,7 +212,7 @@ ERacePlayMode GRaceStatus::GetPlayMode() const
     {
         return eRPM_Unknown;
     }
-    const int mode = MW05::GetField<const int>(m_pNativeStatus, MW05::layout::RacePlayMode);
+    const int mode = m_pNativeStatus->mPlayMode;
     if (mode == eRPM_Freeroam || mode == eRPM_Racing)
     {
         return static_cast<ERacePlayMode>(mode);
@@ -235,13 +228,13 @@ RaceContext GRaceStatus::GetContext() const
     {
         return RaceContext::Unknown;
     }
-    const auto context = MW05::GetField<int>(m_pNativeStatus, MW05::layout::RaceContext);
+    const auto context = m_pNativeStatus->mRaceContext;
     return context >= 0 && context <= 2 ? static_cast<RaceContext>(context) : RaceContext::Unknown;
 }
 
 bool GRaceStatus::IsActivelyRacing() const
 {
-    return IsValid() && MW05::GetField<const std::uint8_t>(m_pNativeStatus, MW05::layout::RaceActivelyRacing) != 0;
+    return IsValid() && m_pNativeStatus->mActivelyRacing != 0;
 }
 
 bool GRaceStatus::IsFreeroam() const
@@ -256,7 +249,7 @@ bool GRaceStatus::IsRacing() const
 
 bool GRaceStatus::IsRaceTimerRunning() const
 {
-    return IsRacing() && MW05::GetField<const std::uint8_t>(m_pNativeStatus, MW05::layout::RaceTimerRunning) != 0;
+    return IsRacing() && m_pNativeStatus->mRaceTimerRunning != 0;
 }
 
 bool GRaceStatus::IsDrivingSessionActive() const
@@ -301,10 +294,7 @@ native::GRaceParameters* GRaceStatus::GetParameters() const
     {
         return nullptr;
     }
-    native::GRaceParameters* pParameters = MW05::GetField<native::GRaceParameters*>(
-        m_pNativeStatus,
-        MW05::layout::RaceParameters
-    );
+    native::GRaceParameters* pParameters = m_pNativeStatus->mRaceParameters;
     return GameMemory::IsReadable(pParameters) ? pParameters : nullptr;
 }
 
@@ -316,7 +306,7 @@ int GRaceStatus::GetRaceType() const
 int GRaceStatus::GetBlacklistOpponentBin() const
 {
     native::GRaceParameters* parameters = GetParameters();
-    if (!IsValid() || MW05::GetField<int>(m_pNativeStatus, MW05::layout::RaceContext) != MW05::race_context::Career || !
+    if (!IsValid() || m_pNativeStatus->mRaceContext != MW05::race_context::Career || !
         GameMemory::IsReadable(parameters, MW05::layout::RaceParametersReadableSize))
     {
         return 0;
@@ -446,7 +436,7 @@ std::uint32_t GRaceStatus::GetCareerCashReward() const
     // Native winner path 0x611B84 requires context 2 (Career), calls
     // 0x5FB920 at 0x611BA5, truncates ST(0) through _ftol at 0x611BAA,
     // then credits UserProfile+0xB4. Quick Race and Challenge give no XP.
-    if (!IsValid() || MW05::GetField<const int>(m_pNativeStatus, MW05::layout::RaceContext) != MW05::race_context::Career)
+    if (!IsValid() || m_pNativeStatus->mRaceContext != MW05::race_context::Career)
     {
         return 0u;
     }
@@ -459,7 +449,7 @@ int GRaceStatus::GetRacerCount() const
     {
         return 0;
     }
-    int count = MW05::GetField<const int>(m_pNativeStatus, MW05::layout::RaceCount);
+    int count = m_pNativeStatus->mRacerCount;
     if (count < 0)
     {
         return 0;

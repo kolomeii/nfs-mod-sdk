@@ -182,3 +182,8 @@
 #include <NFSMODSDK/Game.MW05/Pursuit/PursuitEnums.h>
 #include <NFSMODSDK/Game.MW05/Race/RaceStatusEnums.h>
 #include <NFSMODSDK/Game.MW05/Audio/SoundAIEnums.h>
+#include <NFSMODSDK/Game.MW05/AI/IVehicleAI.h>
+#include <NFSMODSDK/Game.MW05/Vehicle/ISimable.h>
+#include <NFSMODSDK/Game.MW05/Vehicle/IVehicle.h>
+#include <NFSMODSDK/Game.MW05/Race/GRaceStatus.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/IPursuit.h>

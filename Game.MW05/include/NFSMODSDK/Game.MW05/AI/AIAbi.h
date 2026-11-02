@@ -9,11 +9,6 @@ namespace NFSMODSDK::MW05::abi
 // the verified cop IVehicleAI, not the primary AIVehicle object.
 struct AI final
 {
-    static constexpr std::size_t CurrentGoal = 0x6C;
-    static constexpr std::size_t GoalName = 0x78;
-    static constexpr std::size_t GoalCurrentAction = 0x04;
-    static constexpr std::size_t ActionName = 0x38;
-    static constexpr std::size_t Target = 0x54;
     static constexpr std::uintptr_t IsCurrentGoal = 0x00431D90;
     static constexpr std::uintptr_t IsCurrentAction = 0x00431DC0;
     static constexpr std::uint8_t IsCurrentGoalSignature[] = {

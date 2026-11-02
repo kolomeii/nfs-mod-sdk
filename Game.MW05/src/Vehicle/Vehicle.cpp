@@ -3,6 +3,8 @@
 #include <NFSMODSDK/Game.MW05/AI/AICatalog.h>
 #include <NFSMODSDK/Game.MW05/AI/AIAbi.h>
 #include <NFSMODSDK/Game.MW05/Vehicle/Vehicle.h>
+#include <NFSMODSDK/Game.MW05/AI/IVehicleAI.h>
+#include <NFSMODSDK/Game.MW05/Vehicle/ISimable.h>
 
 #include <cstddef>
 #include <NFSMODSDK/Game.MW05/Constants.h>
@@ -79,8 +81,8 @@ std::uint32_t ISimable::GetHandle() const
     // Installed EXE 325304a2...: 0x67E8B5 passes ISimable+8 to 0x679720.
     // That constructor increments global 0x92C688 and registers (serial, ISimable).
     // This is a native serial, not an address or an invented salt layout.
-    return GameMemory::IsReadable(m_pNativeSimable, MW05::layout::SimableHandleExtent)
-               ? MW05::GetField<const std::uint32_t>(m_pNativeSimable, MW05::layout::SimableHandle)
+    return GameMemory::IsReadable(m_pNativeSimable, offsetof(native::ISimable, mHandle) + sizeof(std::uint32_t))
+               ? m_pNativeSimable->mHandle
                : 0;
 }
 
@@ -96,13 +98,13 @@ bool ISimable::RequestDespawn() const
             code,
             MW05::abi::Vehicle::SimableKillSignature,
             sizeof(MW05::abi::Vehicle::SimableKillSignature)
-        ) != 0 || !GameMemory::IsReadable(m_pNativeSimable, MW05::layout::SimableKilledExtent))
+        ) != 0 || !GameMemory::IsReadable(m_pNativeSimable, offsetof(native::ISimable, mKilled) + 1))
     {
         return false;
     }
     // Native Kill marks Simable+0x1C, queues its owner with 0x676540,
     // and unregisters its activities. Destruction is left to the world manager.
-    if (!MW05::GetField<std::uint8_t>(m_pNativeSimable, MW05::layout::SimableKilled))
+    if (!m_pNativeSimable->mKilled)
     {
         kill(m_pNativeSimable);
     }
@@ -150,9 +152,9 @@ bool IVehicleAI::HasGoal(AIGoal goal) const
     std::uint32_t hash = 0;
     return IsPoliceCar() &&
            GameMemory::MatchesCode(Profile::IsCurrentGoal, Profile::IsCurrentGoalSignature) &&
-           GameMemory::IsReadable(m_pNativeAI, Profile::GoalName + sizeof(hash)) &&
+           GameMemory::IsReadable(m_pNativeAI, offsetof(native::IVehicleAI, mGoalName) + sizeof(hash)) &&
            GetHash(goal, hash) &&
-           MW05::GetField<std::uint32_t>(m_pNativeAI, Profile::GoalName) == hash;
+           m_pNativeAI->mGoalName == hash;
 }
 
 bool IVehicleAI::HasAction(AIAction action) const
@@ -161,19 +163,19 @@ bool IVehicleAI::HasAction(AIAction action) const
     std::uint32_t hash = 0;
     if (!IsPoliceCar() ||
         !GameMemory::MatchesCode(Profile::IsCurrentAction, Profile::IsCurrentActionSignature) ||
-        !GameMemory::IsReadable(m_pNativeAI, Profile::CurrentGoal + sizeof(void*)) ||
+        !GameMemory::IsReadable(m_pNativeAI, offsetof(native::IVehicleAI, mCurrentGoal) + sizeof(void*)) ||
         !GetHash(action, hash))
     {
         return false;
     }
-    auto* goal = MW05::GetField<void*>(m_pNativeAI, Profile::CurrentGoal);
-    if (!GameMemory::IsReadable(goal, Profile::GoalCurrentAction + sizeof(void*)))
+    native::AIGoal* goal = m_pNativeAI->mCurrentGoal;
+    if (!GameMemory::IsReadable(goal, offsetof(native::AIGoal, mCurrentAction) + sizeof(void*)))
     {
         return false;
     }
-    auto* current = MW05::GetField<void*>(goal, Profile::GoalCurrentAction);
-    return GameMemory::IsReadable(current, Profile::ActionName + sizeof(hash)) &&
-           MW05::GetField<std::uint32_t>(current, Profile::ActionName) == hash;
+    auto* current = goal->mCurrentAction;
+    return GameMemory::IsReadable(current, offsetof(native::AIAction, mName) + sizeof(hash)) &&
+           current->mName == hash;
 }
 
 bool IVehicleAI::ReadState(AIState& state) const
@@ -183,32 +185,32 @@ bool IVehicleAI::ReadState(AIState& state) const
     if (!IsPoliceCar() ||
         !GameMemory::MatchesCode(Profile::IsCurrentGoal, Profile::IsCurrentGoalSignature) ||
         !GameMemory::MatchesCode(Profile::IsCurrentAction, Profile::IsCurrentActionSignature) ||
-        !GameMemory::IsReadable(m_pNativeAI, Profile::GoalName + sizeof(std::uint32_t)))
+        !GameMemory::IsReadable(m_pNativeAI, offsetof(native::IVehicleAI, mGoalName) + sizeof(std::uint32_t)))
     {
         return false;
     }
 
     // Follow the fields used by native IsCurrentAction. GetActionName returns
     // UCrc32 via a hidden output argument, not a uint32_t in EAX.
-    auto* goal = MW05::GetField<void*>(m_pNativeAI, Profile::CurrentGoal);
+    native::AIGoal* goal = m_pNativeAI->mCurrentGoal;
     state.goalAvailable = true;
     state.hasGoal = goal != nullptr;
-    state.goalHash = MW05::GetField<std::uint32_t>(m_pNativeAI, Profile::GoalName);
+    state.goalHash = m_pNativeAI->mGoalName;
     if (goal)
     {
         state.goal = FindGoal(state.goalHash);
-        if (GameMemory::IsReadable(goal, Profile::GoalCurrentAction + sizeof(void*)))
+        if (GameMemory::IsReadable(goal, offsetof(native::AIGoal, mCurrentAction) + sizeof(void*)))
         {
-            auto* action = MW05::GetField<void*>(goal, Profile::GoalCurrentAction);
+            auto* action = goal->mCurrentAction;
             state.hasAction = action != nullptr;
             if (!action)
             {
                 state.actionAvailable = true;
             }
-            else if (GameMemory::IsReadable(action, Profile::ActionName + sizeof(std::uint32_t)))
+            else if (GameMemory::IsReadable(action, offsetof(native::AIAction, mName) + sizeof(std::uint32_t)))
             {
                 state.actionAvailable = true;
-                state.actionHash = MW05::GetField<std::uint32_t>(action, Profile::ActionName);
+                state.actionHash = action->mName;
                 state.action = FindAction(state.actionHash);
             }
         }
@@ -218,7 +220,7 @@ bool IVehicleAI::ReadState(AIState& state) const
         state.actionAvailable = true;
     }
 
-    const CAITarget target(MW05::GetField<native::AITarget*>(m_pNativeAI, Profile::Target));
+    const CAITarget target(m_pNativeAI->mTarget);
     state.targetKind = target.GetKind();
     state.positionAvailable = target.ReadPosition(state.targetPosition);
     if (state.targetKind == AITargetKind::Object)
@@ -284,11 +286,11 @@ bool IVehicleAI::ClearPursuitLink(
     bool& changed) const
 {
     changed = false;
-    if (!GameMemory::IsReadable(m_pNativeAI, MW05::layout::VehicleAiPursuit + sizeof(void*)))
+    if (!GameMemory::IsReadable(m_pNativeAI, offsetof(native::IVehicleAI, mPursuit) + sizeof(void*)))
     {
         return false;
     }
-    auto& pursuit = MW05::GetField<native::IPursuit*>(m_pNativeAI, MW05::layout::VehicleAiPursuit);
+    auto& pursuit = m_pNativeAI->mPursuit;
     changed = pursuit != nullptr;
     if (changed)
     {
@@ -300,10 +302,10 @@ bool IVehicleAI::ClearPursuitLink(
 void IVehicleAI::ClearPursuitLinkIf(
     native::IPursuit* expected) const
 {
-    if (GameMemory::IsReadable(m_pNativeAI, MW05::layout::VehicleAiPursuit + sizeof(void*))
-        && MW05::GetField<native::IPursuit*>(m_pNativeAI, MW05::layout::VehicleAiPursuit) == expected)
+    if (GameMemory::IsReadable(m_pNativeAI, offsetof(native::IVehicleAI, mPursuit) + sizeof(void*))
+        && m_pNativeAI->mPursuit == expected)
     {
-        MW05::GetField<native::IPursuit*>(m_pNativeAI, MW05::layout::VehicleAiPursuit) = nullptr;
+        m_pNativeAI->mPursuit = nullptr;
     }
 }
 
