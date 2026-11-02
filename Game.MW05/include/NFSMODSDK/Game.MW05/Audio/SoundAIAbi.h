@@ -51,7 +51,6 @@ struct SoundAI final
     static constexpr std::size_t EventDescriptor = 0;
     static constexpr std::size_t QueueBegin = 0;
     static constexpr std::size_t QueueEnd = 4;
-    static constexpr std::size_t ModelAttributes = 0x170;
 
     static constexpr std::uintptr_t DescribeVehiclePaint = 0x7012E0u;
     static constexpr std::uintptr_t Allocate = 0x652AD0u;
@@ -70,13 +69,6 @@ struct SoundAI final
     static constexpr std::uintptr_t ReportLocation = 0x00718390u;
     static constexpr std::uintptr_t ArrestEvent = 0x901D94u;
     static constexpr std::uintptr_t LostVisualEvent = 0x00901E0Cu;
-    static constexpr std::size_t PaintDescription = 0x230;
-    static constexpr std::size_t Direction = 0x1A4;
-    static constexpr std::size_t Position = 0x10C;
-    static constexpr std::size_t Heading = 0x124;
-    static constexpr std::size_t Street = 0x1A8;
-    static constexpr std::size_t VoiceBegin = 0x6C;
-    static constexpr std::size_t VoiceEnd = 0x70;
     static constexpr std::size_t SpeechEventExtent = 0x10;
     static constexpr std::size_t SpeechEventActor = 0x0C;
     static constexpr std::size_t SpeechQueuesExtent = 0x50;

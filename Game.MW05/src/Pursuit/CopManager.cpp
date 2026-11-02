@@ -1,4 +1,6 @@
 #include <NFSMODSDK/Game.MW05/Pursuit/CopManager.h>
+#include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/AICopManager.h>
 #include <NFSMODSDK/Game.MW05/Common.h>
 
 #include <cstddef>
@@ -81,7 +83,7 @@ CAICopManager CAICopManager::Get()
 
 bool CAICopManager::IsValid() const
 {
-    return GameMemory::IsReadable(m_pNativeManager, MW05::layout::CopManagerSpeechActivity + sizeof(void*)) && *
+    return GameMemory::IsReadable(m_pNativeManager, offsetof(native::AICopManager, mSpeechActivity) + sizeof(void*)) && *
            reinterpret_cast<void**>(m_pNativeManager) == reinterpret_cast<void*>(GameMemory::Rebase(
                MW05::address::vtable::CopManager
            ));
@@ -94,10 +96,7 @@ native::AICopManager* CAICopManager::GetNativeObject() const
 
 bool CAICopManager::AllowsNewPursuits() const
 {
-    return IsValid() && MW05::GetField<const std::uint8_t>(
-               m_pNativeManager,
-               MW05::layout::CopManagerNoNewPursuitsOrCops
-           ) == 0;
+    return IsValid() && m_pNativeManager->mNoNewPursuitsOrCops == 0;
 }
 
 bool CAICopManager::IsVehicleSpawningEnabled() const
@@ -108,7 +107,7 @@ bool CAICopManager::IsVehicleSpawningEnabled() const
     }
     // ICopMgr at primary +0x54, slot 1. The false argument asks about
     // creation rather than despawning; the native method is read-only.
-    auto* service = reinterpret_cast<std::uint8_t*>(m_pNativeManager) + MW05::layout::CopManagerCopInterface;
+    auto* service = reinterpret_cast<std::uint8_t*>(m_pNativeManager) + offsetof(native::AICopManager, mCopInterface);
     using Function = bool(NFSMOD_THISCALL*)(void*, bool);
     const auto function = GameMemory::GetExecutableVirtualFunction<Function>(
         service,
@@ -123,7 +122,7 @@ int CAICopManager::GetActivePoliceCount() const
     {
         return -1;
     }
-    const int count = MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerActivePoliceCount);
+    const int count = m_pNativeManager->mActivePoliceCount;
     return count >= 0 && count <= MAX_POLICE_VEHICLES ? count : -1;
 }
 
@@ -133,7 +132,7 @@ int CAICopManager::GetMaximumPoliceCount() const
     {
         return -1;
     }
-    const int count = MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerMaximumPoliceCount);
+    const int count = m_pNativeManager->mMaximumPoliceCount;
     return count >= 0 && count <= MAX_POLICE_VEHICLES ? count : -1;
 }
 
@@ -144,7 +143,7 @@ bool CAICopManager::SetMaximumPoliceCount(int nMaximum) const
     {
         return false;
     }
-    MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerMaximumPoliceCount) = nMaximum;
+    m_pNativeManager->mMaximumPoliceCount = nMaximum;
     return true;
 }
 
@@ -154,14 +153,14 @@ int CAICopManager::GetSupportRequestCount() const
     {
         return -1;
     }
-    const int request = MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerSupportRequestCount);
+    const int request = m_pNativeManager->mSupportRequestCount;
     return request >= 0 && request <= MAX_POLICE_VEHICLES ? request : -1;
 }
 
 native::IPursuit* CAICopManager::GetSupportRequestPursuit() const
 {
     return IsValid()
-               ? MW05::GetField<native::IPursuit*>(m_pNativeManager, MW05::layout::CopManagerSupportRequestPursuit)
+               ? m_pNativeManager->mSupportRequestPursuit
                : nullptr;
 }
 
@@ -172,10 +171,7 @@ bool CAICopManager::ClearSupportRequestIf(native::IPursuit* pPursuit) const
         return false;
     }
 
-    native::IPursuit*& pursuit = MW05::GetField<native::IPursuit*>(
-        m_pNativeManager,
-        MW05::layout::CopManagerSupportRequestPursuit
-    );
+    native::IPursuit*& pursuit = m_pNativeManager->mSupportRequestPursuit;
     if (pursuit != pPursuit)
     {
         return false;
@@ -185,14 +181,14 @@ bool CAICopManager::ClearSupportRequestIf(native::IPursuit* pPursuit) const
     // cancellation at a plugin-driven detach boundary, never publication of
     // new work into the queue.
     pursuit = nullptr;
-    MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerSupportRequestCount) = 0;
+    m_pNativeManager->mSupportRequestCount = 0;
     return true;
 }
 
 native::IVehicle* CAICopManager::GetPursuitRequestVehicle() const
 {
     return IsValid()
-               ? MW05::GetField<native::IVehicle*>(m_pNativeManager, MW05::layout::CopManagerPursuitRequestVehicle)
+               ? m_pNativeManager->mPursuitRequestVehicle
                : nullptr;
 }
 
@@ -202,10 +198,7 @@ bool CAICopManager::SetPursuitRequestVehicle(native::IVehicle* pVehicle) const
     {
         return false;
     }
-    native::IVehicle*& pRequest = MW05::GetField<native::IVehicle*>(
-        m_pNativeManager,
-        MW05::layout::CopManagerPursuitRequestVehicle
-    );
+    native::IVehicle*& pRequest = m_pNativeManager->mPursuitRequestVehicle;
     if (pRequest && pRequest != pVehicle)
     {
         return false;
@@ -220,10 +213,7 @@ bool CAICopManager::ClearPursuitRequestVehicleIf(native::IVehicle* pVehicle) con
     {
         return false;
     }
-    native::IVehicle*& pRequest = MW05::GetField<native::IVehicle*>(
-        m_pNativeManager,
-        MW05::layout::CopManagerPursuitRequestVehicle
-    );
+    native::IVehicle*& pRequest = m_pNativeManager->mPursuitRequestVehicle;
     if (pRequest != pVehicle)
     {
         return false;
@@ -239,16 +229,16 @@ CAICopManager::PoliceVehicleRoster CAICopManager::GetPoliceVehicleRoster() const
         return {};
     }
     return PoliceVehicleRoster(
-        MW05::GetField<native::IVehicle**>(m_pNativeManager, MW05::layout::CopManagerPoliceRosterData),
-        MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerPoliceRosterCapacity),
-        MW05::GetField<int>(m_pNativeManager, MW05::layout::CopManagerPoliceRosterCount)
+        m_pNativeManager->mPoliceRosterData,
+        m_pNativeManager->mPoliceRosterCapacity,
+        m_pNativeManager->mPoliceRosterCount
     );
 }
 
 native::IActivity* CAICopManager::GetSpeechActivity() const
 {
     return IsValid()
-               ? MW05::GetField<native::IActivity*>(m_pNativeManager, MW05::layout::CopManagerSpeechActivity)
+               ? m_pNativeManager->mSpeechActivity
                : nullptr;
 }
 } // namespace NFSMODSDK::MW05

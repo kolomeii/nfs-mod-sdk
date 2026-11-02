@@ -1,4 +1,6 @@
 #include <NFSMODSDK/Game.MW05/Common.h>
+#include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/AICopManager.h>
 #include <NFSMODSDK/Game.MW05/Vehicle/VehicleNavigation.h>
 #include <NFSMODSDK/Game.MW05/World/SimActivity.h>
 #include <NFSMODSDK/Game.MW05/Audio/SoundAI.h>
@@ -136,7 +138,7 @@ bool SoundAiFacade::SynchronizePlayerContext(
     const auto key = collection.GetKey();
     const AttributeInstance soundAttributes(
         reinterpret_cast<native::AttributeInstance*>(
-            reinterpret_cast<std::uint8_t*>(soundAi) + MW05::layout::SoundAiPerpAttributes)
+            reinterpret_cast<std::uint8_t*>(soundAi) + offsetof(native::SoundAI, mPerpAttributes))
     );
     const auto current = soundAttributes.GetCollection();
     if (!current.IsValid() || current.GetKey() != key)
@@ -1161,7 +1163,7 @@ bool SoundAiFacade::HasActivePursuitContext(native::SoundAI* soundAi, native::IP
     // Callers have validated the primary object and the requested pursuit.
     // Both native references must agree before speech can address the offender.
     return soundView.GetPursuit() == pursuit
-        && MW05::GetField<native::IPursuit*>(soundAi, MW05::layout::SoundAiAiPursuit) == pursuit
+        && soundAi->mAiPursuit == pursuit
         && soundView.GetPursuitState() != MW05::layout::SoundAiPursuitStateInactive && IsActivePursuitFocus(focus);
 }
 

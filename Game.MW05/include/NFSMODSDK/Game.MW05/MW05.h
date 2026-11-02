@@ -187,3 +187,5 @@
 #include <NFSMODSDK/Game.MW05/Vehicle/IVehicle.h>
 #include <NFSMODSDK/Game.MW05/Race/GRaceStatus.h>
 #include <NFSMODSDK/Game.MW05/Pursuit/IPursuit.h>
+#include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/AICopManager.h>

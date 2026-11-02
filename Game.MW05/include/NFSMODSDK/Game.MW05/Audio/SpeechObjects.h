@@ -1,4 +1,5 @@
 #pragma once
+#include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
 #include <NFSMODSDK/Game.MW05/Audio/VehiclePaintDescription.h>
 #include <NFSMODSDK/Game.MW05/Audio/PoliceSpeechSpec.h>
 #include <NFSMODSDK/Game.MW05/Common.h>
@@ -18,11 +19,7 @@ using MW05::VehiclePaintDescription;
 class SoundAI final
 {
 public:
-    struct VoiceActorPair
-    {
-        std::uint32_t unitId;
-        native::EAXCop* actor;
-    };
+    using VoiceActorPair = native::VoiceActorPair;
 
     bool ReadVoiceActors(VoiceActorPair** begin, VoiceActorPair** end) const;
 

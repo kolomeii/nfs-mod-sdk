@@ -16,7 +16,6 @@ struct PoliceSpeech final
     static constexpr std::uint8_t SubmitSignature[] = {0x64,0xA1,0,0,0,0,0x6A,0xFF,0x68,0x81,0,0x88,0};
     static constexpr std::uintptr_t ApproachDescriptor = 0x00901D04;
     static constexpr std::uintptr_t ApproachState = 0x00993C60;
-    static constexpr std::size_t ActorIdOffset = 0x0C;
     static constexpr NativeFunction<void*(NFSMOD_CDECL*)(unsigned, const std::uint32_t*, void*, void*,
         native::EAXCop*)> Submit{SubmitAddress};
     static constexpr std::array<std::uint8_t, 8> VehicleDescriptionSignature = {

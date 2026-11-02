@@ -1,4 +1,6 @@
 #include <NFSMODSDK/Game.MW05/Common.h>
+#include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/AICopManager.h>
 #include <NFSMODSDK/Game.MW05/Audio/SpeechObjects.h>
 #include <NFSMODSDK/Game.MW05/Audio/VoiceRegistry.h>
 #include <NFSMODSDK/Game.MW05/Audio/PoliceSpeechEvents.h>
@@ -18,9 +20,9 @@ bool SoundAI::ReadVoiceActors(VoiceActorPair** begin, VoiceActorPair** end) cons
         return false;
     }
 
-    auto* first = MW05::GetField<VoiceActorPair*>(soundAi, MW05::layout::SoundAiActorMapBegin);
-    auto* last = MW05::GetField<VoiceActorPair*>(soundAi, MW05::layout::SoundAiActorMapEnd);
-    auto* capacity = MW05::GetField<VoiceActorPair*>(soundAi, MW05::layout::SoundAiActorMapCapacity);
+    auto* first = soundAi->mActorMapBegin;
+    auto* last = soundAi->mActorMapEnd;
+    auto* capacity = soundAi->mActorMapCapacity;
     if (!first && !last && !capacity)
     {
         if (begin)
@@ -61,17 +63,17 @@ bool SoundAI::ReadVoiceActors(VoiceActorPair** begin, VoiceActorPair** end) cons
 
 float SoundAI::GetNearestCopDistance() const
 {
-    return MW05::GetField<float>(m_object, MW05::layout::SoundAiNearestCopDistance);
+    return m_object->mNearestCopDistance;
 }
 
 int SoundAI::GetCopObservationCount() const
 {
-    return MW05::GetField<std::uint16_t>(m_object, MW05::layout::SoundAiCopObservationCount);
+    return m_object->mCopObservationCount;
 }
 
 float SoundAI::GetSpeedMph() const
 {
-    return MW05::GetField<float>(m_object, MW05::layout::SoundAiPerpSpeedMph);
+    return m_object->mPerpSpeedMph;
 }
 
 SoundAI SoundAI::CreateFromActivity(native::IActivity* activity)
@@ -80,7 +82,7 @@ SoundAI SoundAI::CreateFromActivity(native::IActivity* activity)
     {
         return SoundAI{};
     }
-    auto* primary = reinterpret_cast<std::uint8_t*>(activity) - MW05::layout::SoundAiActivityInterface;
+    auto* primary = reinterpret_cast<std::uint8_t*>(activity) - offsetof(native::SoundAI, mActivityInterface);
     return SoundAI(reinterpret_cast<native::SoundAI*>(primary));
 }
 
@@ -107,7 +109,7 @@ bool SoundAI::IsSupportedActivity(native::IActivity* activity)
 bool SoundAI::IsValid() const
 
 {
-    if (!GameMemory::IsReadable(m_object, MW05::layout::SoundAiObjectSize))
+    if (!GameMemory::IsReadable(m_object, sizeof(native::SoundAI)))
     {
         return false;
     }
@@ -117,7 +119,7 @@ bool SoundAI::IsValid() const
         return false;
     }
     auto* activity = reinterpret_cast<native::IActivity*>(
-        reinterpret_cast<std::uint8_t*>(m_object) + MW05::layout::SoundAiActivityInterface);
+        reinterpret_cast<std::uint8_t*>(m_object) + offsetof(native::SoundAI, mActivityInterface));
     return IsSupportedActivity(activity);
 }
 
@@ -128,7 +130,7 @@ native::IActivity* SoundAI::GetActivity() const
         return nullptr;
     }
     return reinterpret_cast<native::IActivity*>(reinterpret_cast<std::uint8_t*>(m_object) +
-                                                MW05::layout::SoundAiActivityInterface);
+                                                offsetof(native::SoundAI, mActivityInterface));
 }
 
 
@@ -156,8 +158,8 @@ bool SoundAI::ExchangeFreeVoice(EAXCop actor, int wantedId) const
     {
         return false;
     }
-    auto* first = MW05::GetField<int*>(m_object, MW05::abi::SoundAI::VoiceBegin);
-    auto* last = MW05::GetField<int*>(m_object, MW05::abi::SoundAI::VoiceEnd);
+    auto* first = m_object->mFreeVoicesBegin;
+    auto* last = m_object->mFreeVoicesEnd;
     const auto bytes = reinterpret_cast<std::uintptr_t>(last) - reinterpret_cast<std::uintptr_t>(first);
     if (actor.GetVoiceId() <= 0 || !first || bytes > 64u || bytes % sizeof(int) || !
         GameMemory::IsReadable(first, bytes))
@@ -188,83 +190,83 @@ bool SoundAI::ExchangeFreeVoice(EAXCop actor, int wantedId) const
 
 native::SpeechDispatcher* SoundAI::GetDispatcher() const
 {
-    return MW05::GetField<native::SpeechDispatcher*>(m_object, MW05::layout::SoundAiDispatch);
+    return m_object->mDispatch;
 }
 
 native::EAXCop* SoundAI::GetLeader() const
 {
-    return MW05::GetField<native::EAXCop*>(m_object, MW05::layout::SoundAiLeader);
+    return m_object->mLeader;
 }
 
 native::EAXCop* SoundAI::GetLatestCop() const
 {
-    return MW05::GetField<native::EAXCop*>(m_object, MW05::layout::SoundAiLatestCop);
+    return m_object->mLatestCop;
 }
 
 native::IPursuit* SoundAI::GetPursuit() const
 {
-    return MW05::GetField<native::IPursuit*>(m_object, MW05::layout::SoundAiPursuit);
+    return m_object->mPursuit;
 }
 
 native::IPursuit* SoundAI::GetAiPursuit() const
 {
-    return MW05::GetField<native::IPursuit*>(m_object, MW05::layout::SoundAiAiPursuit);
+    return m_object->mAiPursuit;
 }
 
 native::StrategyFlow* SoundAI::GetStrategyFlow() const
 {
-    return MW05::GetField<native::StrategyFlow*>(m_object, MW05::layout::SoundAiStrategyFlow);
+    return m_object->mStrategyFlow;
 }
 
 native::RoadblockFlow* SoundAI::GetRoadblockFlow() const
 {
-    return MW05::GetField<native::RoadblockFlow*>(m_object, MW05::layout::SoundAiRoadblockFlow);
+    return m_object->mRoadblockFlow;
 }
 
 native::SetupFlow* SoundAI::GetSetupFlow() const
 {
-    return MW05::GetField<native::SetupFlow*>(m_object, MW05::layout::SoundAiSetupFlow);
+    return m_object->mSetupFlow;
 }
 
 std::uint32_t SoundAI::GetFlags() const
 {
-    return MW05::GetField<std::uint32_t>(m_object, MW05::layout::SoundAiFlags);
+    return m_object->mFlags;
 }
 
 int SoundAI::GetFocus() const
 {
-    return MW05::GetField<int>(m_object, MW05::layout::SoundAiFocus);
+    return m_object->mFocus;
 }
 
 int SoundAI::GetPursuitState() const
 {
-    return MW05::GetField<int>(m_object, MW05::layout::SoundAiPursuitState);
+    return m_object->mPursuitState;
 }
 
 void SoundAI::SetPursuit(native::IPursuit* value) const
 {
-    MW05::GetField<native::IPursuit*>(m_object, MW05::layout::SoundAiPursuit) = value;
+    m_object->mPursuit = value;
 }
 
 void SoundAI::SetPursuitState(int value) const
 {
-    MW05::GetField<int>(m_object, MW05::layout::SoundAiPursuitState) = value;
+    m_object->mPursuitState = value;
 }
 
 void SoundAI::SetFocus(int value) const
 {
-    MW05::GetField<int>(m_object, MW05::layout::SoundAiFocus) = value;
+    m_object->mFocus = value;
 }
 
 void SoundAI::SetFlags(std::uint32_t value) const
 {
-    MW05::GetField<std::uint32_t>(m_object, MW05::layout::SoundAiFlags) = value;
+    m_object->mFlags = value;
 }
 
 bool SoundAI::DescribeVehiclePaint(native::IVehicle* vehicle) const
 {
     using SoundAIProfile = MW05::abi::SoundAI;
-    auto*& description = MW05::GetField<VehiclePaintDescription*>(m_object, SoundAIProfile::PaintDescription);
+    auto*& description = m_object->mPaintDescription;
     if (!GameMemory::MatchesCode(SoundAIProfile::DescribeVehiclePaint, SoundAIProfile::DescribeVehiclePaintSignature) || !
         GameMemory::MatchesCode(SoundAIProfile::Allocate, SoundAIProfile::AllocateSignature))
     {
@@ -292,57 +294,57 @@ bool SoundAI::DescribeVehiclePaint(native::IVehicle* vehicle) const
 
 void SoundAI::SetHeat(int value) const
 {
-    MW05::GetField<int>(m_object, MW05::layout::SoundAiHeat) = value;
+    m_object->mHeat = value;
 }
 
 void SoundAI::SetSpeedMph(float value) const
 {
-    MW05::GetField<float>(m_object, MW05::layout::SoundAiPerpSpeedMph) = value;
+    m_object->mPerpSpeedMph = value;
 }
 
 void SoundAI::SetPosition(const Vector3& value) const
 {
-    MW05::GetField<Vector3>(m_object, MW05::abi::SoundAI::Position) = value;
+    m_object->mPosition = value;
 }
 
 void SoundAI::SetHeading(const Vector3& value) const
 {
-    MW05::GetField<Vector3>(m_object, MW05::abi::SoundAI::Heading) = value;
+    m_object->mHeading = value;
 }
 
 void SoundAI::SetDirection(int value) const
 {
-    MW05::GetField<int>(m_object, MW05::abi::SoundAI::Direction) = value;
+    m_object->mDirection = value;
 }
 
 void SoundAI::SetStreet(int value) const
 {
-    MW05::GetField<int>(m_object, MW05::abi::SoundAI::Street) = value;
+    m_object->mStreet = value;
 }
 
 int SoundAI::GetDirection() const
 {
-    return MW05::GetField<int>(m_object, MW05::abi::SoundAI::Direction);
+    return m_object->mDirection;
 }
 
 int SoundAI::GetStreet() const
 {
-    return MW05::GetField<int>(m_object, MW05::abi::SoundAI::Street);
+    return m_object->mStreet;
 }
 
 VehiclePaintDescription* SoundAI::GetPaintDescription() const
 {
-    return MW05::GetField<VehiclePaintDescription*>(m_object, MW05::abi::SoundAI::PaintDescription);
+    return m_object->mPaintDescription;
 }
 
 void* SoundAI::GetModelAttributes() const
 {
-    return MW05::GetField<void*>(m_object, MW05::abi::SoundAI::ModelAttributes);
+    return m_object->mModelAttributes;
 }
 
 bool EAXCop::IsValid() const
 {
-    if (!GameMemory::IsReadable(m_object, MW05::layout::EaxCopObjectSize))
+    if (!GameMemory::IsReadable(m_object, sizeof(native::EAXCop)))
     {
         return false;
     }
@@ -415,9 +417,9 @@ bool EAXCop::ReportSpikeStripDeployment() const
     using Profile = MW05::abi::PoliceSpeech;
     // Same actor ID and selector used by EAXCop::RBApproach. Do not fabricate
     // a native roadblock or report TireBlow/RBEngage when merely placing a belt.
-    if (!IsValid() || !GameMemory::IsReadable(m_object, Profile::ActorIdOffset + sizeof(std::uint32_t))
+    if (!IsValid() || !GameMemory::IsReadable(m_object, offsetof(native::EAXCop, mVoiceId) + sizeof(std::uint32_t))
         || !GameMemory::MatchesCode(Profile::SubmitAddress, Profile::SubmitSignature)) return false;
-    const std::uint32_t parameters[] = {MW05::GetField<std::uint32_t>(m_object, Profile::ActorIdOffset), 2};
+    const std::uint32_t parameters[] = {static_cast<std::uint32_t>(m_object->mVoiceId), 2};
     Profile::Submit(sizeof(parameters), parameters,
         reinterpret_cast<void*>(GameMemory::Rebase(Profile::ApproachDescriptor)),
         reinterpret_cast<void*>(GameMemory::Rebase(Profile::ApproachState)), m_object);
@@ -537,33 +539,33 @@ void EAXCop::AttemptVehicleStop() const
 
 int EAXCop::GetVoiceId() const
 {
-    return MW05::GetField<int>(m_object, MW05::layout::EaxCopState);
+    return m_object->mVoiceId;
 }
 
 void EAXCop::SetVoiceId(int state) const
 {
-    MW05::GetField<int>(m_object, MW05::layout::EaxCopState) = state;
+    m_object->mVoiceId = state;
 }
 
 void EAXCop::SetObservation(float distance, bool hasSight) const
 {
-    MW05::GetField<float>(m_object, MW05::layout::EaxCopDistance) = distance;
-    MW05::GetField<bool>(m_object, MW05::layout::EaxCopActive) = true;
-    MW05::GetField<bool>(m_object, MW05::layout::EaxCopHasSight) = hasSight;
+    m_object->mDistance = distance;
+    m_object->mActive = true;
+    m_object->mHasSight = hasSight;
 }
 
 bool EAXCop::HasSight() const
 {
-    return MW05::GetField<bool>(m_object, MW05::layout::EaxCopHasSight);
+    return m_object->mHasSight;
 }
 
 void EAXCop::SetSight(bool visible) const
 {
-    MW05::GetField<bool>(m_object, MW05::layout::EaxCopHasSight) = visible;
+    m_object->mHasSight = visible;
 }
 
 void EAXCop::SetActive(bool active) const
 {
-    MW05::GetField<bool>(m_object, MW05::layout::EaxCopActive) = active;
+    m_object->mActive = active;
 }
 } // namespace NFSMODSDK::MW05

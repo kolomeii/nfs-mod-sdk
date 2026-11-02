@@ -11,7 +11,6 @@ inline constexpr std::size_t GenericMessageFirstLine = 0x3C;
 inline constexpr std::size_t HudPresentationExtent = 0x20;
 inline constexpr std::size_t HudCameraMask = 0x18;
 inline constexpr std::size_t HudContextMask = 0x1C;
-inline constexpr std::size_t SoundAiPursuitDuration = 0x140;
 
 inline constexpr std::size_t CarSelectNodePadding = 3;
 inline constexpr unsigned IntrusiveListDirectionCount = 2u;
@@ -188,58 +187,29 @@ inline constexpr std::size_t PursuitEnterSafehouseOnDone = 0x240u;
 // AICopManager::Update compares the number of attached AI-owned police
 // vehicles against this ceiling before it asks the native support profile to
 // select and spawn another unit. PlayerCar is deliberately not included.
-inline constexpr std::size_t CopManagerActivePoliceCount = 0x94u;
-inline constexpr std::size_t CopManagerMaximumPoliceCount = 0x98u;
 // AICopManager::mPursuitRequestVehicle. The stock visual-detection path
 // writes an IVehicle here and OnTask consumes it to create/join a pursuit.
-inline constexpr std::size_t CopManagerPursuitRequestVehicle = 0xC0u;
-inline constexpr std::size_t CopManagerNoNewPursuitsOrCops = 0xB4u;
-inline constexpr std::size_t CopManagerCopInterface = 0x54u;
 // Native support request selected by AICopManager::Update. The manager writes
 // the request size first and its owning IPursuit second, then consumes both
 // through the stock spawn path at 0x43DD30.
-inline constexpr std::size_t CopManagerSupportRequestCount = 0xB8u;
-inline constexpr std::size_t CopManagerSupportRequestPursuit = 0xBCu;
 // Native AI-owned police IVehicle roster. Update() walks this vector before
 // pursuit requests and performs concrete AI lifecycle/roadblock operations on
 // every entry. PlayerCar must not be inserted: the +0xC0 request path can add
 // it to AIPursuit directly through the sidecar IPursuitAI interface.
-inline constexpr std::size_t CopManagerPoliceRoster = 0xC4u;
-inline constexpr std::size_t CopManagerPoliceRosterData = 0xC8u;
-inline constexpr std::size_t CopManagerPoliceRosterCapacity = 0xCCu;
-inline constexpr std::size_t CopManagerPoliceRosterCount = 0xD0u;
 // Sim::IActivity* AICopManager::mSpeech. This points at SoundAI's secondary
 // IActivity interface, not at the primary SoundAI object.
-inline constexpr std::size_t CopManagerSpeechActivity = 0x140u;
 // The supported executable is eight bytes smaller than the public SDK
 // SoundAI layout: mProcessObservations and mFlags are absent. These offsets
 // were verified against the constructor at 0x7200C0 and the live instance.
-inline constexpr std::size_t SoundAiActivityInterface = 0x2Cu;
 // ConstructSoundAI allocates 0x258 bytes before calling the constructor.
-inline constexpr std::size_t SoundAiObjectSize = 0x258u;
-inline constexpr std::size_t SoundAiActorMap = 0x58u;
-inline constexpr std::size_t SoundAiActorMapBegin = 0x5Cu;
-inline constexpr std::size_t SoundAiActorMapEnd = 0x60u;
-inline constexpr std::size_t SoundAiActorMapCapacity = 0x64u;
-inline constexpr std::size_t SoundAiFlags = 0x54u;
 // EAXCop* most recently created by SoundAI::AddNewCop. The actor map is
 // keyed by a native 32-bit unit identifier, not by an HSIMABLE pointer.
-inline constexpr std::size_t SoundAiLatestCop = 0x100u;
-inline constexpr std::size_t SoundAiDispatch = 0xD8u;
-inline constexpr std::size_t SoundAiLeader = 0xDCu;
 // Updated by SoundAI::UpdatePerpetratorData. The native producer smooths this
 // value as the target's absolute speed in miles per hour.
-inline constexpr std::size_t SoundAiPerpSpeedMph = 0x108u;
-inline constexpr std::size_t SoundAiPursuit = 0x130u;
-inline constexpr std::size_t SoundAiAiPursuit = 0x134u;
-inline constexpr std::size_t SoundAiFocus = 0x138u;
 // Minimum world-space distance from the offender to a police vehicle. Stock
 // code populates it only from vehicles recognized as native AI cops.
-inline constexpr std::size_t SoundAiNearestCopDistance = 0x13Cu;
 // Number of police observations accepted by the current native scan. The
 // producer smooths it independently from the registered voice-actor count.
-inline constexpr std::size_t SoundAiCopObservationCount = 0x148u;
-inline constexpr std::size_t SoundAiPursuitState = 0x1D4u;
 inline constexpr std::uint32_t SoundAiFlagBusted = 0x80u;
 inline constexpr int SoundAiFocusPursuit = 1;
 inline constexpr int SoundAiFocusStrategy = 2;
@@ -248,9 +218,6 @@ inline constexpr int SoundAiFocusLost = 666;
 inline constexpr int SoundAiFocusTerminal = 999;
 inline constexpr int SoundAiPursuitStateActive = 0;
 inline constexpr int SoundAiPursuitStateInactive = 2;
-inline constexpr std::size_t SoundAiSetupFlow = 0x1FCu;
-inline constexpr std::size_t SoundAiStrategyFlow = 0x200u;
-inline constexpr std::size_t SoundAiRoadblockFlow = 0x208u;
 inline constexpr std::size_t SetupFlowStage = 0x0Cu;
 inline constexpr std::size_t SetupFlowState = 0x04u;
 inline constexpr std::size_t SetupFlowType = 0x10u;
@@ -285,15 +252,8 @@ inline constexpr int MusicFlowSlotPlaying = 2;
 inline constexpr int MusicFlowSlotFading = 5;
 inline constexpr int MusicFlowSlotCrossfading = 6;
 // Shared EAX voice-actor base stores its current tactical speech state here.
-inline constexpr std::size_t EaxCopState = 0x0Cu;
 // Native actor getters 0x700290 / 0x7002B0 / 0x7002F0.
-inline constexpr std::size_t EaxCopDistance = 0x2Cu;
-inline constexpr std::size_t EaxCopActive = 0x35u;
-inline constexpr std::size_t EaxCopHasSight = 0x36u;
-inline constexpr std::size_t SoundAiPerpAttributes = 0x168u;
-inline constexpr std::size_t SoundAiHeat = 0x104u;
 // ConstructEAXCop allocates the complete concrete actor at this size.
-inline constexpr std::size_t EaxCopObjectSize = 0x74u;
 // VehicleAI() returns AICopCar's secondary AIVehicle interface at primary
 // +0x4C. Its IPursuitAI interface is another 0x70C bytes after that.
 inline constexpr std::size_t AiCopPursuitInterfaceDelta = 0x70Cu;
