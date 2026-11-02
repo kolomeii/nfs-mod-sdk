@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 #include <NFSMODSDK/Game.MW05/Audio/SirenMixerControls.h>
 
@@ -13,61 +14,63 @@ static_assert(sizeof(SirenMixerControls) == SirenMixerControls::Size);
 class AudioVoice
 {
 public:
-    static constexpr std::size_t HandleOffset = 0x00u;
-    static constexpr std::size_t PrimaryControlOffset = 0x04u;
-    static constexpr std::size_t PitchOffset = 0x08u;
-    static constexpr std::size_t SecondaryControlOffset = 0x0Cu;
-    static constexpr std::size_t DistanceAttenuationOffset = 0x10u;
-    static constexpr std::size_t SirenModeOffset = 0x14u;
-    static constexpr std::size_t EventIdOffset = 0x18u;
-    static constexpr std::size_t ReferenceLevelOffset = 0x20u;
-    static constexpr std::size_t AuxiliaryControlOffset = 0x24u;
 
     static constexpr std::size_t Size = 0x28u;
 
     void* Handle() const
     {
-        return GetField<void*>(this, HandleOffset);
+        return GetNative()->mHandle;
     }
 
     std::uint32_t GetPrimaryControl() const
     {
-        return GetField<std::uint32_t>(this, PrimaryControlOffset);
+        return GetNative()->mPrimaryControl;
     }
 
     std::int32_t GetPitch() const
     {
-        return GetField<std::int32_t>(this, PitchOffset);
+        return GetNative()->mPitch;
     }
 
     std::uint32_t GetSecondaryControl() const
     {
-        return GetField<std::uint32_t>(this, SecondaryControlOffset);
+        return GetNative()->mSecondaryControl;
     }
 
     std::uint32_t GetDistanceAttenuation() const
     {
-        return GetField<std::uint32_t>(this, DistanceAttenuationOffset);
+        return GetNative()->mDistanceAttenuation;
     }
 
     int GetSirenMode() const
     {
-        return GetField<int>(this, SirenModeOffset);
+        return GetNative()->mSirenMode;
     }
 
     std::uint32_t GetEventId() const
     {
-        return GetField<std::uint32_t>(this, EventIdOffset);
+        return GetNative()->mEventId;
     }
 
     std::uint32_t GetReferenceLevel() const
     {
-        return GetField<std::uint32_t>(this, ReferenceLevelOffset);
+        return GetNative()->mReferenceLevel;
     }
 
     std::uint32_t GetAuxiliaryControl() const
     {
-        return GetField<std::uint32_t>(this, AuxiliaryControlOffset);
+        return GetNative()->mAuxiliaryControl;
+    }
+
+private:
+    native::AudioVoice* GetNative()
+    {
+        return reinterpret_cast<native::AudioVoice*>(this);
+    }
+
+    const native::AudioVoice* GetNative() const
+    {
+        return reinterpret_cast<const native::AudioVoice*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05

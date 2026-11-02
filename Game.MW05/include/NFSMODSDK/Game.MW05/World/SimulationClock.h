@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 
 #include <cstddef>
@@ -13,25 +14,32 @@ public:
     // Borrowed current clock; resolve again after world transitions.
     static SimulationClock* Get();
 
-    static constexpr std::size_t FrameSecondsOffset = 0x18u;
-    static constexpr std::size_t ScaledFrameSecondsOffset = 0x1Cu;
-    static constexpr std::size_t TimeScaleOffset = 0x24u;
-
     static constexpr std::size_t MinimumReadableSize = 0x28u;
 
     float GetFrameSeconds() const
     {
-        return GetField<float>(this, FrameSecondsOffset);
+        return GetNative()->mFrameSeconds;
     }
 
     float GetScaledFrameSeconds() const
     {
-        return GetField<float>(this, ScaledFrameSecondsOffset);
+        return GetNative()->mScaledFrameSeconds;
     }
 
     float GetTimeScale() const
     {
-        return GetField<float>(this, TimeScaleOffset);
+        return GetNative()->mTimeScale;
+    }
+
+private:
+    native::SimulationClock* GetNative()
+    {
+        return reinterpret_cast<native::SimulationClock*>(this);
+    }
+
+    const native::SimulationClock* GetNative() const
+    {
+        return reinterpret_cast<const native::SimulationClock*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05

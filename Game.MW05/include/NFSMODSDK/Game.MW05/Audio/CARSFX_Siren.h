@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 #include <NFSMODSDK/Game.MW05/Audio/CARSFX_Component.h>
 #include <NFSMODSDK/Game.MW05/Audio/SirenMixerControls.h>
@@ -20,97 +21,98 @@ public:
     bool Initialize();
     bool UpdateSound();
 
-    static constexpr std::size_t ActiveOffset = 0x08u;
-    static constexpr std::size_t PrimaryMixerOffset = 0x0Cu;
-    static constexpr std::size_t ActiveMixerOffset = 0x10u;
-    static constexpr std::size_t OwnerOffset = 0x14u;
-    static constexpr std::size_t ActiveOwnerOffset = 0x18u;
-    static constexpr std::size_t VoiceOffset = 0x28u;
-    static constexpr std::size_t ModeChangeTimerOffset = 0x2Cu;
-    static constexpr std::size_t CachedModeOffset = 0x38u;
-    static constexpr std::size_t PreviousModeOffset = 0x3Cu;
-
     static constexpr std::size_t Size = 0x40u;
     static constexpr int ComponentBit = 17;
 
     std::uint8_t& GetActive()
     {
-        return GetField<std::uint8_t>(this, ActiveOffset);
+        return GetNative()->mActive;
     }
 
     std::uint8_t GetActive() const
     {
-        return GetField<std::uint8_t>(this, ActiveOffset);
+        return GetNative()->mActive;
     }
 
     SirenMixerControls*& GetPrimaryMixer()
     {
-        return GetField<SirenMixerControls*>(this, PrimaryMixerOffset);
+        return GetNative()->mPrimaryMixer;
     }
 
     SirenMixerControls* GetPrimaryMixer() const
     {
-        return GetField<SirenMixerControls*>(this, PrimaryMixerOffset);
+        return GetNative()->mPrimaryMixer;
     }
 
     SirenMixerControls*& GetActiveMixer()
     {
-        return GetField<SirenMixerControls*>(this, ActiveMixerOffset);
+        return GetNative()->mActiveMixer;
     }
 
     SirenMixerControls* GetActiveMixer() const
     {
-        return GetField<SirenMixerControls*>(this, ActiveMixerOffset);
+        return GetNative()->mActiveMixer;
     }
 
     CARSFX_Container*& GetOwner()
     {
-        return GetField<CARSFX_Container*>(this, OwnerOffset);
+        return GetNative()->mOwner;
     }
 
     CARSFX_Container* GetOwner() const
     {
-        return GetField<CARSFX_Container*>(this, OwnerOffset);
+        return GetNative()->mOwner;
     }
 
     CARSFX_Container*& GetActiveOwner()
     {
-        return GetField<CARSFX_Container*>(this, ActiveOwnerOffset);
+        return GetNative()->mActiveOwner;
     }
 
     CARSFX_Container* GetActiveOwner() const
     {
-        return GetField<CARSFX_Container*>(this, ActiveOwnerOffset);
+        return GetNative()->mActiveOwner;
     }
 
     AudioVoice*& GetVoice()
     {
-        return GetField<AudioVoice*>(this, VoiceOffset);
+        return GetNative()->mVoice;
     }
 
     AudioVoice* GetVoice() const
     {
-        return GetField<AudioVoice*>(this, VoiceOffset);
+        return GetNative()->mVoice;
     }
 
     float& GetModeChangeTimer()
     {
-        return GetField<float>(this, ModeChangeTimerOffset);
+        return GetNative()->mModeChangeTimer;
     }
 
     int& GetCachedMode()
     {
-        return GetField<int>(this, CachedModeOffset);
+        return GetNative()->mCachedMode;
     }
 
     int GetCachedMode() const
     {
-        return GetField<int>(this, CachedModeOffset);
+        return GetNative()->mCachedMode;
     }
 
     int& GetPreviousMode()
     {
-        return GetField<int>(this, PreviousModeOffset);
+        return GetNative()->mPreviousMode;
+    }
+
+private:
+    native::CARSFX_Siren* GetNative()
+    {
+        return reinterpret_cast<native::CARSFX_Siren*>(this);
+    }
+
+    const native::CARSFX_Siren* GetNative() const
+    {
+        return reinterpret_cast<const native::CARSFX_Siren*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05

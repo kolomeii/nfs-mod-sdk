@@ -189,3 +189,4 @@
 #include <NFSMODSDK/Game.MW05/Pursuit/IPursuit.h>
 #include <NFSMODSDK/Game.MW05/Audio/NativeSpeech.h>
 #include <NFSMODSDK/Game.MW05/Pursuit/AICopManager.h>
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>

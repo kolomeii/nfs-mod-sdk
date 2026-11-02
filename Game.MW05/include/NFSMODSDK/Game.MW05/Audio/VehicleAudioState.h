@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 
 #include <cstddef>
@@ -10,30 +11,38 @@ namespace NFSMODSDK::MW05
 class VehicleAudioState
 {
 public:
-    static constexpr std::size_t SirenModeOffset = 0x1F4u;
-    static constexpr std::size_t TypeOffset = 0x228u;
-    static constexpr std::size_t EnabledOffset = 0x22Du;
 
     static constexpr std::size_t MinimumReadableSize = 0x22Eu;
 
     int& GetSirenMode()
     {
-        return GetField<int>(this, SirenModeOffset);
+        return GetNative()->mSirenMode;
     }
 
     int GetSirenMode() const
     {
-        return GetField<int>(this, SirenModeOffset);
+        return GetNative()->mSirenMode;
     }
 
     int GetType() const
     {
-        return GetField<int>(this, TypeOffset);
+        return GetNative()->mType;
     }
 
     std::uint8_t GetEnabled() const
     {
-        return GetField<std::uint8_t>(this, EnabledOffset);
+        return GetNative()->mEnabled;
+    }
+
+private:
+    native::VehicleAudioState* GetNative()
+    {
+        return reinterpret_cast<native::VehicleAudioState*>(this);
+    }
+
+    const native::VehicleAudioState* GetNative() const
+    {
+        return reinterpret_cast<const native::VehicleAudioState*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05

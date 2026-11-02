@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 #include <NFSMODSDK/Game.MW05/Audio/VehicleAudioState.h>
 #include <NFSMODSDK/Game.MW05/Audio/CARSFX_Context.h>
@@ -28,87 +29,87 @@ public:
     SirenPreparationStatus PrepareSiren(CARSFX_Siren*& siren);
     // Local classification using the recovered context/state type fields.
     bool IsPlayerAudio() const;
-
-    static constexpr std::size_t ContextOffset = 0x0Cu;
-    static constexpr std::size_t ChannelOffset = 0x10u;
-    static constexpr std::size_t OwnerTypeOffset = 0x14u;
-    static constexpr std::size_t PrimaryComponentsOffset = 0x20u;
-    static constexpr std::size_t ActiveComponentsOffset = 0x24u;
-    static constexpr std::size_t ActiveComponentCountOffset = 0x2Cu;
-    static constexpr std::size_t PrimaryComponentCountOffset = 0x30u;
-    static constexpr std::size_t StateOffset = 0x34u;
-    static constexpr std::size_t ActiveOffset = 0x38u;
-    static constexpr std::size_t AudioFrameSecondsOffset = 0x40u;
     static constexpr std::size_t MinimumReadableSize = 0x44u;
 
     CARSFX_Context* GetContext() const
     {
-        return GetField<CARSFX_Context*>(this, ContextOffset);
+        return GetNative()->mContext;
     }
 
     int GetChannel() const
     {
-        return GetField<int>(this, ChannelOffset);
+        return GetNative()->mChannel;
     }
 
     int GetOwnerType() const
     {
-        return GetField<int>(this, OwnerTypeOffset);
+        return GetNative()->mOwnerType;
     }
 
     CARSFX_Component*& GetPrimaryComponents()
     {
-        return GetField<CARSFX_Component*>(this, PrimaryComponentsOffset);
+        return GetNative()->mPrimaryComponents;
     }
 
     CARSFX_Component* GetPrimaryComponents() const
     {
-        return GetField<CARSFX_Component*>(this, PrimaryComponentsOffset);
+        return GetNative()->mPrimaryComponents;
     }
 
     CARSFX_Component*& GetActiveComponents()
     {
-        return GetField<CARSFX_Component*>(this, ActiveComponentsOffset);
+        return GetNative()->mActiveComponents;
     }
 
     CARSFX_Component* GetActiveComponents() const
     {
-        return GetField<CARSFX_Component*>(this, ActiveComponentsOffset);
+        return GetNative()->mActiveComponents;
     }
 
     int& GetActiveComponentCount()
     {
-        return GetField<int>(this, ActiveComponentCountOffset);
+        return GetNative()->mActiveComponentCount;
     }
 
     int GetActiveComponentCount() const
     {
-        return GetField<int>(this, ActiveComponentCountOffset);
+        return GetNative()->mActiveComponentCount;
     }
 
     int GetPrimaryComponentCount() const
     {
-        return GetField<int>(this, PrimaryComponentCountOffset);
+        return GetNative()->mPrimaryComponentCount;
     }
 
     VehicleAudioState*& GetState()
     {
-        return GetField<VehicleAudioState*>(this, StateOffset);
+        return GetNative()->mState;
     }
 
     VehicleAudioState* GetState() const
     {
-        return GetField<VehicleAudioState*>(this, StateOffset);
+        return GetNative()->mState;
     }
 
     std::uint8_t GetActive() const
     {
-        return GetField<std::uint8_t>(this, ActiveOffset);
+        return GetNative()->mActive;
     }
 
     float GetAudioFrameSeconds() const
     {
-        return GetField<float>(this, AudioFrameSecondsOffset);
+        return GetNative()->mAudioFrameSeconds;
+    }
+
+private:
+    native::CARSFX_Container* GetNative()
+    {
+        return reinterpret_cast<native::CARSFX_Container*>(this);
+    }
+
+    const native::CARSFX_Container* GetNative() const
+    {
+        return reinterpret_cast<const native::CARSFX_Container*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05

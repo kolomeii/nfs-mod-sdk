@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NFSMODSDK/Game.MW05/Audio/NativeAudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
 
 #include <cstddef>
@@ -12,27 +13,36 @@ namespace NFSMODSDK::MW05
 class CARSFX_Component
 {
 public:
-    static constexpr std::size_t NextOffset = 0x04u;
-    static constexpr std::size_t KeyOffset = 0x20u;
 
     void*& GetNext()
     {
-        return GetField<void*>(this, NextOffset);
+        return GetNative()->mNext;
     }
 
     void* GetNext() const
     {
-        return GetField<void*>(this, NextOffset);
+        return GetNative()->mNext;
     }
 
     std::uint32_t& GetKey()
     {
-        return GetField<std::uint32_t>(this, KeyOffset);
+        return GetNative()->mKey;
     }
 
     std::uint32_t GetKey() const
     {
-        return GetField<std::uint32_t>(this, KeyOffset);
+        return GetNative()->mKey;
+    }
+
+private:
+    native::CARSFX_Component* GetNative()
+    {
+        return reinterpret_cast<native::CARSFX_Component*>(this);
+    }
+
+    const native::CARSFX_Component* GetNative() const
+    {
+        return reinterpret_cast<const native::CARSFX_Component*>(this);
     }
 };
 } // namespace NFSMODSDK::MW05
