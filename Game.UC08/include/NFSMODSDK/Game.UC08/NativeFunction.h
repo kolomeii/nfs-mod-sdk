@@ -1,7 +1,7 @@
 #pragma once
 
 #include <NFSMODSDK/Game.UC08/ExecutableProfile.h>
-#include <NFSMODSDK/Game.UC08/Types/NativeClasses.h>
+#include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <utility>
 

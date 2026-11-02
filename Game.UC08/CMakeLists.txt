@@ -1,12 +1,12 @@
 add_library(NFSMODSDK_UC08 STATIC
         src/ExecutableProfile.cpp
-        src/Language.cpp
-        src/NativeAttrib.cpp
-        src/NativeCars.cpp
-        src/NativeClasses.cpp
-        src/NativeMenu.cpp
+        src/Frontend/Language.cpp
+        src/Resource/NativeAttrib.cpp
+        src/Career/NativeCars.cpp
+        src/Frontend/NativeClasses.cpp
+        src/Frontend/NativeMenu.cpp
         src/NativePatch.cpp
-        src/NativeProfile.cpp
+        src/Career/NativeProfile.cpp
 )
 add_library(NFSMODSDK::UC08 ALIAS NFSMODSDK_UC08)
 target_include_directories(NFSMODSDK_UC08 PUBLIC include)

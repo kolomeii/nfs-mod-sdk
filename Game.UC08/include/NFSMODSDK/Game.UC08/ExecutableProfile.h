@@ -1,6 +1,6 @@
 #pragma once
 
-#include <NFSMODSDK/Game.UC08/Types/MenuIds.h>
+#include <NFSMODSDK/Game.UC08/Frontend/MenuIds.h>
 
 #include <array>
 #include <cstddef>
