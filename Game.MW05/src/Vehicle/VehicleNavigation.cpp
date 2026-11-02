@@ -9,7 +9,7 @@ namespace NFSMODSDK::MW05
 VehicleNavigation VehicleNavigation::Find(const IVehicle& vehicle)
 {
     return VehicleNavigation(
-        static_cast<native::VehicleNavigation*>(vehicle.FindInterface(MW05::abi::SoundAI::NavigationHandle))
+        static_cast<native::VehicleNavigation*>(vehicle.FindInterface(MW05::abi::SoundAI::VehicleAIHandle))
     );
 }
 

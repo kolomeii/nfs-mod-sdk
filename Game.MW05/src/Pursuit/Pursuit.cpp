@@ -1,5 +1,6 @@
 #include <NFSMODSDK/Game.MW05/Pursuit/PursuitAbi.h>
 #include <NFSMODSDK/Game.MW05/Pursuit/Pursuit.h>
+#include <NFSMODSDK/Game.MW05/Pursuit/IPursuit.h>
 #include <NFSMODSDK/Game.MW05/Pursuit/CopManager.h>
 #include <NFSMODSDK/Core/Vector3.h>
 
@@ -42,16 +43,16 @@ PursuitDiagnosticState IPursuit::GetDiagnosticState() const
     {
         return state;
     }
-    if (GameMemory::IsReadable(m_pNativePursuit, MW05::layout::PursuitCooldownSecondsRemaining + sizeof(float)))
+    if (GameMemory::IsReadable(m_pNativePursuit, offsetof(native::IPursuit, mCoolDownTimeRemaining) + sizeof(float)))
     {
         state.participantsReadable = true;
-        state.participantCount = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitNativePoliceCount);
+        state.participantCount = m_pNativePursuit->mIVehicleListSize;
         state.cooldownSecondsRemaining =
-            MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitCooldownSecondsRemaining);
+            m_pNativePursuit->mCoolDownTimeRemaining;
     }
-    if (GameMemory::IsReadable(m_pNativePursuit, MW05::layout::PursuitPerpInSight + sizeof(std::uint8_t)))
+    if (GameMemory::IsReadable(m_pNativePursuit, offsetof(native::IPursuit, mIsPerpInSight) + sizeof(std::uint8_t)))
     {
-        state.perpInSight = MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitPerpInSight) ? 1 : 0;
+        state.perpInSight = m_pNativePursuit->mIsPerpInSight ? 1 : 0;
     }
     return state;
 }
@@ -60,14 +61,14 @@ PursuitTakedownDetails IPursuit::GetTakedownDetails() const
 {
     if (!IsValid()
         || !GameMemory::IsReadable(
-            m_pNativePursuit, MW05::layout::PursuitRecentCopDestroyedType + sizeof(std::uint32_t)))
+            m_pNativePursuit, offsetof(native::IPursuit, mMostRecentCopDestroyedType) + sizeof(std::uint32_t)))
     {
         return {};
     }
     return {
-        MW05::GetField<std::uint32_t>(m_pNativePursuit, MW05::layout::PursuitRecentCopDestroyedType),
-        MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitCopDestroyedBonusMultiplier),
-        MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitRecentCopDestroyedRepPoints)};
+        m_pNativePursuit->mMostRecentCopDestroyedType,
+        m_pNativePursuit->mCopDestroyedBonusMultiplier,
+        m_pNativePursuit->mMostRecentCopDestroyedRepPoints};
 }
 
 native::ISimable* IPursuit::GetTargetSimable() const
@@ -125,16 +126,16 @@ int IPursuit::GetNumCops() const
 
 native::IVehicle* IPursuit::GetCopVehicle(int index) const
 {
-    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, MW05::layout::PursuitNativePoliceCount + sizeof(int)))
+    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, offsetof(native::IPursuit, mIVehicleListSize) + sizeof(int)))
     {
         return nullptr;
     }
-    const int count = MW05::GetField<const int>(m_pNativePursuit, MW05::layout::PursuitNativePoliceCount);
+    const int count = m_pNativePursuit->mIVehicleListSize;
     if (count < 0 || count > MW05::layout::PursuitPoliceCapacity || index < 0 || index >= count)
     {
         return nullptr;
     }
-    auto** vehicles = MW05::GetField<native::IVehicle**>(m_pNativePursuit, MW05::layout::PursuitPoliceVehicles);
+    auto** vehicles = m_pNativePursuit->mPoliceVehicles;
     return GameMemory::IsReadable(vehicles, count * sizeof(*vehicles)) ? vehicles[index] : nullptr;
 }
 
@@ -359,7 +360,7 @@ bool IPursuit::BeginEquipmentRoadblockRequest() const
     // the native Heat, timer and active-block checks at 4194B4..41951F.
     // Calling RequestRoadBlock here would race its normal per-frame poll and
     // discard its return value (4), which only the manager can consume safely.
-    MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitNextRoadblockRequest) = 1;
+    m_pNativePursuit->mNextRoadblockRequest = 1;
     return true;
 }
 
@@ -373,7 +374,7 @@ bool IPursuit::CancelEquipmentRoadblockRequest() const
     // Native placement is synchronous in the manager update (43EC35); its
     // failed attempt retains +BC for retry, so clear that queue as well.
     manager.ClearSupportRequestIf(m_pNativePursuit);
-    MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitNextRoadblockRequest) = 0;
+    m_pNativePursuit->mNextRoadblockRequest = 0;
     return true;
 }
 
@@ -462,21 +463,21 @@ bool IPursuit::ReportPerpSighted() const
 {
     if (!IsValid() || !GameMemory::IsReadable(
             m_pNativePursuit,
-            MW05::layout::PursuitTimeSinceAnyCopSawPerp + sizeof(float)
+            offsetof(native::IPursuit, mTimeSinceAnyCopSawPerp) + sizeof(float)
         ))
     {
         return false;
     }
 
-    MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitPerpInSight) = 1u;
-    MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitHiddenZoneTime) = 0.0f;
-    MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitTimeSinceAnyCopSawPerp) = 0.0f;
+    m_pNativePursuit->mIsPerpInSight = 1u;
+    m_pNativePursuit->mHiddenZoneTime = 0.0f;
+    m_pNativePursuit->mTimeSinceAnyCopSawPerp = 0.0f;
 
     native::AITarget* target = GetTarget().GetNativeObject();
     if (GameMemory::IsReadable(target, MW05::layout::PursuitTargetPosition + sizeof(Vector3)))
     {
         std::memcpy(
-            reinterpret_cast<std::uint8_t*>(m_pNativePursuit) + MW05::layout::PursuitLastKnownLocation,
+            reinterpret_cast<std::uint8_t*>(&m_pNativePursuit->mLastKnownLocation),
             reinterpret_cast<const std::uint8_t*>(target) + MW05::layout::PursuitTargetPosition,
             sizeof(Vector3)
         );
@@ -488,7 +489,7 @@ bool IPursuit::RestoreActiveChase() const
 {
     if (!IsValid() || GetPursuitStatus() != PursuitStatus::Cooldown || !GameMemory::IsReadable(
             m_pNativePursuit,
-            MW05::layout::PursuitState + sizeof(int)
+            offsetof(native::IPursuit, mPursuitStatus) + sizeof(int)
         ))
     {
         return false;
@@ -499,15 +500,15 @@ bool IPursuit::RestoreActiveChase() const
     // transaction together is
     // important: SoundAI reads PursuitState, while the HUD consumes the two
     // cooldown presentation fields.
-    MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitMeterModeTimer) = 0.0f;
-    MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitCooldownMeterDisplayed) = 0u;
-    MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitState) = static_cast<int>(PursuitStatus::InitialChase);
+    m_pNativePursuit->mPursuitMeterModeTimer = 0.0f;
+    m_pNativePursuit->mCoolDownMeterDisplayed = 0u;
+    m_pNativePursuit->mPursuitStatus = static_cast<int>(PursuitStatus::InitialChase);
     return true;
 }
 
 bool IPursuit::ReadRuntimeState(PursuitRuntimeState& state) const
 {
-    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, MW05::layout::PursuitEnterSafehouseOnDone + 1u))
+    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, offsetof(native::IPursuit, mEnterSafehouseOnDestruct) + 1u))
     {
         return false;
     }
@@ -516,56 +517,53 @@ bool IPursuit::ReadRuntimeState(PursuitRuntimeState& state) const
     state.status = GetPursuitStatus();
     state.target = GetTarget().GetNativeObject();
     state.targetSimable = GetTargetSimable();
-    state.currentLevel = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitCurrentLevel);
+    state.currentLevel = m_pNativePursuit->mCurrentPursuitLevel;
     state.copCount = GetNumCops();
-    state.fullyEngagedCopCount = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitFullyEngagedCopCount);
-    state.helicopterSpawnCount = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitHelicopterSpawns);
-    state.copsNeeded = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitCopsNeeded);
-    state.copsRequiredToEvade = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitCopsRequiredToEvade);
-    state.fullyEngagedCopsEvaded = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitFullyEngagedCopsEvaded);
-    state.copsToTriggerBackup = MW05::GetField<int>(m_pNativePursuit, MW05::layout::PursuitCopsToTriggerBackup);
-    state.spawnCopTimer = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitSpawnCopTimer);
-    state.baseHeat = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitBaseHeat);
-    state.maximumHeat = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitMaximumHeat);
-    state.heatScale = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitHeatScale);
+    state.fullyEngagedCopCount = m_pNativePursuit->mNumCopsFullyEngaged;
+    state.helicopterSpawnCount = m_pNativePursuit->mNumHeliSpawns;
+    state.copsNeeded = m_pNativePursuit->mNumCopsNeeded;
+    state.copsRequiredToEvade = m_pNativePursuit->mNumCopsRequiredToEvade;
+    state.fullyEngagedCopsEvaded = m_pNativePursuit->mNumFullyEngagedCopsEvaded;
+    state.copsToTriggerBackup = m_pNativePursuit->mNumCopsToTriggerBackupTime;
+    state.spawnCopTimer = m_pNativePursuit->mSpawnCopTimer;
+    state.baseHeat = m_pNativePursuit->mBaseHeat;
+    state.maximumHeat = m_pNativePursuit->mMaximumHeat;
+    state.heatScale = m_pNativePursuit->mHeatScale;
     state.pursuitDuration = GetPursuitDuration();
     state.evadeLevel = GetEvadeLevel();
     state.cooldownRemaining = GetCoolDownTimeRemaining();
     state.cooldownRequired = GetCoolDownTimeRequired();
-    state.pursuitMeter = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitMeter);
-    state.bustedTimer = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitBustedTimer);
-    state.bustedIncrement = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitBustedIncrement);
+    state.pursuitMeter = m_pNativePursuit->mPursuitMeter;
+    state.bustedTimer = m_pNativePursuit->mBustedTimer;
+    state.bustedIncrement = m_pNativePursuit->mBustedIncrement;
     state.backupCountdown = GetTimeToBackupSpawned();
-    state.minimumDistanceToTarget = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitMinimumDistanceToTarget);
-    state.hiddenZoneTime = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitHiddenZoneTime);
-    state.timeSinceAnyCopSawPerp = MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitTimeSinceAnyCopSawPerp);
+    state.minimumDistanceToTarget = m_pNativePursuit->mMinDistanceToTarget;
+    state.hiddenZoneTime = m_pNativePursuit->mHiddenZoneTime;
+    state.timeSinceAnyCopSawPerp = m_pNativePursuit->mTimeSinceAnyCopSawPerp;
     std::memcpy(
         state.lastKnownLocation,
-        reinterpret_cast<const std::uint8_t*>(m_pNativePursuit) + MW05::layout::PursuitLastKnownLocation,
+        reinterpret_cast<const std::uint8_t*>(&m_pNativePursuit->mLastKnownLocation),
         sizeof(state.lastKnownLocation)
     );
     state.perpInSight = IsPerpInSight();
     state.perpBusted = IsPerpBusted();
-    state.bailed = MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitIsBailed) != 0;
-    state.collapseActive = MW05::GetField<std::uint8_t>(m_pNativePursuit, MW05::layout::PursuitCollapseActive) != 0;
-    state.enterSafehouseOnDone = MW05::GetField<std::uint8_t>(
-                                     m_pNativePursuit,
-                                     MW05::layout::PursuitEnterSafehouseOnDone
-                                 ) != 0;
+    state.bailed = m_pNativePursuit->mIsPursuitBailed != 0;
+    state.collapseActive = m_pNativePursuit->mCollapseActive != 0;
+    state.enterSafehouseOnDone = m_pNativePursuit->mEnterSafehouseOnDestruct != 0;
     return true;
 }
 
 bool IPursuit::SetHeatRange(float minimum, float maximum) const
 {
-    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, MW05::layout::PursuitMaximumHeat + sizeof(float)) || !
+    if (!IsValid() || !GameMemory::IsReadable(m_pNativePursuit, offsetof(native::IPursuit, mMaximumHeat) + sizeof(float)) || !
         std::isfinite(minimum) || !std::isfinite(maximum) || minimum < 1.0f || maximum < minimum)
     {
         return false;
     }
     // 0x443DC3..0x443DE7 clamps the incremented target heat to these
     // IPursuit-relative bounds before invoking IPerpetrator::SetHeat.
-    MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitBaseHeat) = minimum;
-    MW05::GetField<float>(m_pNativePursuit, MW05::layout::PursuitMaximumHeat) = maximum;
+    m_pNativePursuit->mBaseHeat = minimum;
+    m_pNativePursuit->mMaximumHeat = maximum;
     return true;
 }
 

@@ -55,7 +55,7 @@ struct SoundAI final
 
     static constexpr std::uintptr_t DescribeVehiclePaint = 0x7012E0u;
     static constexpr std::uintptr_t Allocate = 0x652AD0u;
-    static constexpr std::uintptr_t NavigationHandle = 0x00403700u;
+    static constexpr std::uintptr_t VehicleAIHandle = 0x00403700u;
     static constexpr std::uintptr_t StreetSpeechId = 0x00766130u;
     static constexpr std::uintptr_t VoiceRegistry = 0x009922C8u;
     static constexpr std::uintptr_t RegisterVoice = 0x00712B70u;

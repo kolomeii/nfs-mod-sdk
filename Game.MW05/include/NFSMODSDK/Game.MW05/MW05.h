@@ -16,6 +16,7 @@
 #include <NFSMODSDK/Game.MW05/Audio/AudioObjects.h>
 #include <NFSMODSDK/Game.MW05/Constants.h>
 #include <NFSMODSDK/Game.MW05/ExecutableProfile.h>
+#include <NFSMODSDK/Game.MW05/InterfaceHandles.h>
 #include <NFSMODSDK/Game.MW05/InterfaceSlots.h>
 #include <NFSMODSDK/Game.MW05/Layouts.h>
 #include <NFSMODSDK/Game.MW05/Forward.h>
