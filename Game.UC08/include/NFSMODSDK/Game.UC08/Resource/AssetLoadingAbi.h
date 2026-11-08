@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -21,6 +22,14 @@ inline constexpr std::uintptr_t FreeFileBuffer = 0x0069E4A0;
 inline constexpr std::uintptr_t MountVpak = 0x006AC760;
 inline constexpr std::uintptr_t RegisterVlt = 0x006AC4F0;
 inline constexpr std::uintptr_t GetAptAllocator = 0x00A1C310;
+// Boot stage LoadCarsVaultsStage (stage 35, vtable 0x00BFC88C): Run is thiscall without
+// stack arguments, plain RET. It calls LoadCarsVault 0x006AC850, which mounts
+// GLOBAL\cars_vault.BIN as group "cars" through MountVpak(buffer, "cars", &bin, 0,
+// [CarsVaultAllocatorContext], true), stores the vault in CarsVault, then frees the file buffer.
+inline constexpr std::uintptr_t LoadCarsVaultsStageRun = 0x005F7690;
+inline constexpr std::uintptr_t LoadCarsVaultsStageRunSlot = 0x00BFC890;
+inline constexpr std::uintptr_t CarsVault = 0x00DB8F44;
+inline constexpr std::uintptr_t CarsVaultAllocatorContext = 0x00D47508;
 }
 
 namespace vtable
@@ -81,4 +90,12 @@ inline constexpr std::uint32_t AptFreeFlags = 0;
 inline constexpr std::uint32_t DestroyWithoutFree = 0;
 inline constexpr std::int32_t PackageLoadSuccess = 0;
 inline constexpr std::int32_t PackageLoadFailure = -1;
+inline constexpr std::uint32_t StockVaultMountFlags = 0;
+
+// Whole entry instructions from the supported disk image (relocations stripped).
+inline constexpr std::array<unsigned char, 9> LoadCarsVaultsStageRunSignature = {
+    0x6A, 0x01, 0xE8, 0xB9, 0x51, 0x0B, 0x00, 0x59, 0xC3};
+inline constexpr std::array<unsigned char, 8> ReadWholeFilePrefix = {0x56, 0x57, 0x8B, 0x7C, 0x24, 0x10, 0x85, 0xFF};
+inline constexpr std::array<unsigned char, 8> FreeFileBufferPrefix = {0x57, 0x8B, 0x7C, 0x24, 0x08, 0x85, 0xFF, 0x74};
+inline constexpr std::array<unsigned char, 8> MountVpakPrefix = {0x83, 0xEC, 0x4C, 0xA1, 0xB8, 0x59, 0xD7, 0x00};
 } // namespace NFSMODSDK::UC08::asset_loading
