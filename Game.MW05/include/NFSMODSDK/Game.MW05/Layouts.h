@@ -5,14 +5,12 @@
 
 namespace NFSMODSDK::MW05::layout
 {
-inline constexpr std::size_t VehicleAiGoal = 0x78;
 inline constexpr std::size_t IntrusiveListNext = 0;
 inline constexpr std::size_t GenericMessageExtent = 0x44;
 inline constexpr std::size_t GenericMessageFirstLine = 0x3C;
 inline constexpr std::size_t HudPresentationExtent = 0x20;
 inline constexpr std::size_t HudCameraMask = 0x18;
 inline constexpr std::size_t HudContextMask = 0x1C;
-inline constexpr std::size_t SoundAiPursuitDuration = 0x140;
 
 inline constexpr std::size_t CarSelectNodePadding = 3;
 inline constexpr unsigned IntrusiveListDirectionCount = 2u;
@@ -23,12 +21,9 @@ inline constexpr std::size_t NativeVectorAlignment = 16;
 
 inline constexpr std::size_t AttributeInstanceCollection = 4;
 inline constexpr std::size_t AttributeInstanceCollectionExtent = 8;
-inline constexpr std::size_t SimableHandle = 8;
-inline constexpr std::size_t SimableHandleExtent = 12;
 inline constexpr std::size_t ActiveVehicleListSize = 16;
 inline constexpr std::size_t ActiveVehicleListCount = 12;
 inline constexpr std::size_t ActiveVehicleListData = 4;
-inline constexpr std::size_t RacerRankParticipant = 4;
 
 inline constexpr std::size_t VehicleAudioDiagnosticA0 = 0xA0u;
 inline constexpr std::size_t VehicleAudioDiagnostic90 = 0x90;
@@ -56,8 +51,6 @@ inline constexpr std::size_t SimParamSize = 0x10;
 inline constexpr std::size_t VehicleParamsSize = 0x30;
 inline constexpr std::size_t WorldCollisionResultSize = 0x58;
 
-inline constexpr std::size_t SimableKilled = 0x1C;
-inline constexpr std::size_t SimableKilledExtent = 0x1D;
 inline constexpr std::size_t HudPursuitBoardSize = 0xD8u;
 inline constexpr std::size_t HudBustedMeterSize = 0x58u;
 inline constexpr std::size_t HudBustedMeterVisible = 0x38u;
@@ -138,38 +131,19 @@ inline constexpr std::size_t FECareerRecordStride = 0x38u;
 inline constexpr std::size_t FECareerRecordCount = 25u;
 // cFrontendDatabase::CaptureCarStable copies this complete native block.
 inline constexpr std::size_t FEPlayerCarDatabaseSize = 0x8CC8u;
-inline constexpr std::size_t RaceInfo = 0x18u;
-inline constexpr std::size_t RaceInfoStride = 0x194u;
-inline constexpr std::size_t RaceCount = 0x1958u;
 // GRaceStatus::mIsLoading. World transitions set this before mPlayMode or
 // PlayerCar change, so police-player activities must stop publishing native
 // pursuit and SoundAI state as soon as this byte becomes non-zero.
-inline constexpr std::size_t RaceIsLoading = 0x195Cu;
-inline constexpr std::size_t RacePlayMode = 0x1960u;
-inline constexpr std::size_t RaceContext = 0x1964u;
-inline constexpr std::size_t RaceParameters = 0x1968u;
 // Set by GRaceStatus::StartRaceTimer (speed.exe 0x5FDFF0) only when the
 // pre-race NIS/countdown has handed control to the live race.  mPlayMode and
 // mActivelyRacing become true earlier, while skipping the NIS can still tear
 // down and recreate vehicle activities.
-inline constexpr std::size_t RaceTimerRunning = 0x1978u;
-inline constexpr std::size_t RaceActivelyRacing = 0x198Au;
 inline constexpr std::size_t RacerSimable = 0x00u;
-inline constexpr std::size_t RacerRanking = 0x10u;
 inline constexpr std::size_t RacerPercentComplete = 0x18u;
-inline constexpr std::size_t RacerKnockedOut = 0x1Cu;
-inline constexpr std::size_t RacerTotalled = 0x1Du;
-inline constexpr std::size_t RacerEngineBlown = 0x1Eu;
-inline constexpr std::size_t RacerBusted = 0x1Fu;
-inline constexpr std::size_t RacerChallengeComplete = 0x20u;
-inline constexpr std::size_t RacerFinished = 0x21u;
-inline constexpr std::size_t RacerDidNotFinish = 0x190u;
 inline constexpr std::size_t PursuitTargetSimable = 0x1Cu;
 inline constexpr std::size_t PursuitTargetActive = 0x2Cu;
 inline constexpr std::size_t PursuitTargetPosition = 0x10u;
 // Number of police units accepted by native AIPursuit bookkeeping.
-inline constexpr std::size_t PursuitNativePoliceCount = 0x20u;
-inline constexpr std::size_t PursuitPoliceVehicles = 0x18u;
 inline constexpr int PursuitPoliceCapacity = 20;
 // The live AIPursuit constructor installs IPursuit at object +0x48. These
 // fields are therefore expressed relative to the secondary IPursuit
@@ -177,138 +151,65 @@ inline constexpr int PursuitPoliceCapacity = 20;
 inline constexpr std::size_t PursuitObjectSize = 0x28Cu;
 inline constexpr std::size_t PursuitInterfaceOffset = 0x48u;
 inline constexpr std::size_t PursuitTargetObject = 0x74u;
-inline constexpr std::size_t PursuitCurrentLevel = 0x98u;
-inline constexpr std::size_t PursuitBaseHeat = 0x9Cu;
-inline constexpr std::size_t PursuitMaximumHeat = 0xA0u;
-inline constexpr std::size_t PursuitHeatScale = 0xA4u;
-inline constexpr std::size_t PursuitAllowStats = 0xA8u;
-inline constexpr std::size_t PursuitInFormationTimer = 0xACu;
-inline constexpr std::size_t PursuitBreakerTimer = 0xB0u;
 inline constexpr std::size_t PursuitElapsedSeconds = 0xB4u;
 inline constexpr std::size_t PursuitCollapseActive = 0xB8u;
-inline constexpr std::size_t PursuitFormationAttemptCount = 0xBCu;
-inline constexpr std::size_t PursuitActiveFormation = 0xC0u;
-inline constexpr std::size_t PursuitActiveFormationTime = 0xC4u;
-inline constexpr std::size_t PursuitRoadBlockTimer = 0xC8u;
 // IPursuit secondary interface field read by GetRoadBlock (0x433980).
 // AIPursuit::AddRoadBlock (0x40AE30) writes this single current-block slot.
 inline constexpr std::size_t PursuitCurrentRoadBlock = 0x84u;
-inline constexpr std::size_t PursuitSpawnCopTimer = 0xCCu;
-inline constexpr std::size_t PursuitSpawnHelicopterTimer = 0xD0u;
-inline constexpr std::size_t PursuitTestForHelicopterSearch = 0xD4u;
-inline constexpr std::size_t PursuitForceHelicopterSpawn = 0xD5u;
-inline constexpr std::size_t PursuitBustedTimer = 0xDCu;
-inline constexpr std::size_t PursuitBustedIncrement = 0xE0u;
-inline constexpr std::size_t PursuitBustedHudTime = 0xE4u;
 inline constexpr std::size_t PursuitIsPerpBusted = 0xE8u;
-inline constexpr std::size_t PursuitIsBailed = 0xE9u;
-inline constexpr std::size_t PursuitCopDestroyedBonusTimer = 0xECu;
 inline constexpr std::size_t PursuitCopDestroyedBonusMultiplier = 0xF0u;
 inline constexpr std::size_t PursuitRecentCopDestroyedRepPoints = 0xF4u;
 inline constexpr std::size_t PursuitRecentCopDestroyedType = 0xF8u;
 inline constexpr std::size_t PursuitEvadeLevel = 0xFCu;
 inline constexpr std::size_t PursuitCooldownSecondsRemaining = 0x100u;
 inline constexpr std::size_t PursuitCooldownSecondsRequired = 0x104u;
-inline constexpr std::size_t PursuitContingentEngagedPercent = 0x108u;
 inline constexpr std::size_t PursuitFullyEngagedCopCount = 0x10Cu;
-inline constexpr std::size_t PursuitMeter = 0x110u;
 inline constexpr std::size_t PursuitPerpInSight = 0x114u;
 inline constexpr std::size_t PursuitLastKnownLocation = 0x118u;
-inline constexpr std::size_t PursuitHiddenZoneTime = 0x124u;
 inline constexpr std::size_t PursuitTimeSinceAnyCopSawPerp = 0x128u;
-inline constexpr std::size_t PursuitCooldownMeterDisplayed = 0x12Cu;
-inline constexpr std::size_t PursuitMeterModeTimer = 0x130u;
-inline constexpr std::size_t PursuitRepPointsPerMinute = 0x134u;
-inline constexpr std::size_t PursuitTotalCopsInvolved = 0x138u;
-inline constexpr std::size_t PursuitCopsDestroyed = 0x13Cu;
-inline constexpr std::size_t PursuitRepPointsFromDisabledCops = 0x140u;
-inline constexpr std::size_t PursuitCopsRequiredToEvade = 0x144u;
-inline constexpr std::size_t PursuitCopsToTriggerBackup = 0x148u;
-inline constexpr std::size_t PursuitFullyEngagedCopsEvaded = 0x14Cu;
-inline constexpr std::size_t PursuitHelicopterSpawns = 0x150u;
 inline constexpr std::size_t PursuitRoadblocksDodged = 0x154u;
 inline constexpr std::size_t PursuitRoadblocksDeployed = 0x158u;
-inline constexpr std::size_t PursuitCopsDamaged = 0x15Cu;
-inline constexpr std::size_t PursuitCopsNeeded = 0x160u;
-inline constexpr std::size_t PursuitCrossState = 0x164u;
 inline constexpr std::size_t PursuitTrafficCarsHit = 0x168u;
 inline constexpr std::size_t PursuitSpikeStripsDodged = 0x16Cu;
-inline constexpr std::size_t PursuitFastSpawnNext = 0x170u;
 inline constexpr std::size_t PursuitPropertyDamageValue = 0x174u;
 inline constexpr std::size_t PursuitPropertyDamageCount = 0x178u;
 inline constexpr std::size_t PursuitSpikeStripsDeployed = 0x17Cu;
 inline constexpr std::size_t PursuitHelicopterSpikeStripsDeployed = 0x180u;
 inline constexpr std::size_t PursuitCopCarsDeployed = 0x184u;
 inline constexpr std::size_t PursuitSupportVehiclesDeployed = 0x188u;
-inline constexpr std::size_t PursuitSupportVehiclesActive = 0x18Cu;
-inline constexpr std::size_t PursuitNextRoadblockRequest = 0x190u;
 inline constexpr std::size_t PursuitGroundSupportRequest = 0x194u;
-inline constexpr std::size_t PursuitSupportCheckTimer = 0x210u;
-inline constexpr std::size_t PursuitSupportPriorityCheckDone = 0x214u;
 inline constexpr std::size_t PursuitState = 0x218u;
 inline constexpr std::size_t PursuitStateTimer = 0x21Cu;
 inline constexpr std::size_t PursuitMinimumDistanceToTarget = 0x220u;
 inline constexpr std::size_t PursuitJerkLagPosition = 0x224u;
-inline constexpr std::size_t PursuitJerkLagDistance = 0x230u;
-inline constexpr std::size_t PursuitJerkLagSpeed = 0x234u;
 inline constexpr std::size_t PursuitIsJerk = 0x238u;
-inline constexpr std::size_t PursuitRoadblockCopsAdded = 0x23Cu;
 inline constexpr std::size_t PursuitEnterSafehouseOnDone = 0x240u;
 // AICopManager::Update compares the number of attached AI-owned police
 // vehicles against this ceiling before it asks the native support profile to
 // select and spawn another unit. PlayerCar is deliberately not included.
-inline constexpr std::size_t CopManagerActivePoliceCount = 0x94u;
-inline constexpr std::size_t CopManagerMaximumPoliceCount = 0x98u;
 // AICopManager::mPursuitRequestVehicle. The stock visual-detection path
 // writes an IVehicle here and OnTask consumes it to create/join a pursuit.
-inline constexpr std::size_t CopManagerPursuitRequestVehicle = 0xC0u;
-inline constexpr std::size_t CopManagerNoNewPursuitsOrCops = 0xB4u;
-inline constexpr std::size_t CopManagerCopInterface = 0x54u;
 // Native support request selected by AICopManager::Update. The manager writes
 // the request size first and its owning IPursuit second, then consumes both
 // through the stock spawn path at 0x43DD30.
-inline constexpr std::size_t CopManagerSupportRequestCount = 0xB8u;
-inline constexpr std::size_t CopManagerSupportRequestPursuit = 0xBCu;
 // Native AI-owned police IVehicle roster. Update() walks this vector before
 // pursuit requests and performs concrete AI lifecycle/roadblock operations on
 // every entry. PlayerCar must not be inserted: the +0xC0 request path can add
 // it to AIPursuit directly through the sidecar IPursuitAI interface.
-inline constexpr std::size_t CopManagerPoliceRoster = 0xC4u;
-inline constexpr std::size_t CopManagerPoliceRosterData = 0xC8u;
-inline constexpr std::size_t CopManagerPoliceRosterCapacity = 0xCCu;
-inline constexpr std::size_t CopManagerPoliceRosterCount = 0xD0u;
 // Sim::IActivity* AICopManager::mSpeech. This points at SoundAI's secondary
 // IActivity interface, not at the primary SoundAI object.
-inline constexpr std::size_t CopManagerSpeechActivity = 0x140u;
 // The supported executable is eight bytes smaller than the public SDK
 // SoundAI layout: mProcessObservations and mFlags are absent. These offsets
 // were verified against the constructor at 0x7200C0 and the live instance.
-inline constexpr std::size_t SoundAiActivityInterface = 0x2Cu;
 // ConstructSoundAI allocates 0x258 bytes before calling the constructor.
-inline constexpr std::size_t SoundAiObjectSize = 0x258u;
-inline constexpr std::size_t SoundAiActorMap = 0x58u;
-inline constexpr std::size_t SoundAiActorMapBegin = 0x5Cu;
-inline constexpr std::size_t SoundAiActorMapEnd = 0x60u;
-inline constexpr std::size_t SoundAiActorMapCapacity = 0x64u;
-inline constexpr std::size_t SoundAiFlags = 0x54u;
 // EAXCop* most recently created by SoundAI::AddNewCop. The actor map is
 // keyed by a native 32-bit unit identifier, not by an HSIMABLE pointer.
-inline constexpr std::size_t SoundAiLatestCop = 0x100u;
-inline constexpr std::size_t SoundAiDispatch = 0xD8u;
-inline constexpr std::size_t SoundAiLeader = 0xDCu;
 // Updated by SoundAI::UpdatePerpetratorData. The native producer smooths this
 // value as the target's absolute speed in miles per hour.
-inline constexpr std::size_t SoundAiPerpSpeedMph = 0x108u;
-inline constexpr std::size_t SoundAiPursuit = 0x130u;
-inline constexpr std::size_t SoundAiAiPursuit = 0x134u;
-inline constexpr std::size_t SoundAiFocus = 0x138u;
 // Minimum world-space distance from the offender to a police vehicle. Stock
 // code populates it only from vehicles recognized as native AI cops.
-inline constexpr std::size_t SoundAiNearestCopDistance = 0x13Cu;
 // Number of police observations accepted by the current native scan. The
 // producer smooths it independently from the registered voice-actor count.
-inline constexpr std::size_t SoundAiCopObservationCount = 0x148u;
-inline constexpr std::size_t SoundAiPursuitState = 0x1D4u;
 inline constexpr std::uint32_t SoundAiFlagBusted = 0x80u;
 inline constexpr int SoundAiFocusPursuit = 1;
 inline constexpr int SoundAiFocusStrategy = 2;
@@ -317,9 +218,6 @@ inline constexpr int SoundAiFocusLost = 666;
 inline constexpr int SoundAiFocusTerminal = 999;
 inline constexpr int SoundAiPursuitStateActive = 0;
 inline constexpr int SoundAiPursuitStateInactive = 2;
-inline constexpr std::size_t SoundAiSetupFlow = 0x1FCu;
-inline constexpr std::size_t SoundAiStrategyFlow = 0x200u;
-inline constexpr std::size_t SoundAiRoadblockFlow = 0x208u;
 inline constexpr std::size_t SetupFlowStage = 0x0Cu;
 inline constexpr std::size_t SetupFlowState = 0x04u;
 inline constexpr std::size_t SetupFlowType = 0x10u;
@@ -354,21 +252,13 @@ inline constexpr int MusicFlowSlotPlaying = 2;
 inline constexpr int MusicFlowSlotFading = 5;
 inline constexpr int MusicFlowSlotCrossfading = 6;
 // Shared EAX voice-actor base stores its current tactical speech state here.
-inline constexpr std::size_t EaxCopState = 0x0Cu;
 // Native actor getters 0x700290 / 0x7002B0 / 0x7002F0.
-inline constexpr std::size_t EaxCopDistance = 0x2Cu;
-inline constexpr std::size_t EaxCopActive = 0x35u;
-inline constexpr std::size_t EaxCopHasSight = 0x36u;
-inline constexpr std::size_t SoundAiPerpAttributes = 0x168u;
-inline constexpr std::size_t SoundAiHeat = 0x104u;
 // ConstructEAXCop allocates the complete concrete actor at this size.
-inline constexpr std::size_t EaxCopObjectSize = 0x74u;
 // VehicleAI() returns AICopCar's secondary AIVehicle interface at primary
 // +0x4C. Its IPursuitAI interface is another 0x70C bytes after that.
 inline constexpr std::size_t AiCopPursuitInterfaceDelta = 0x70Cu;
 // AIVehicle::mPursuit. IVehicleAI::GetPursuit (slot 40, 0x431D70)
 // returns this field for PlayerCar, AICopCar and AI racers alike.
-inline constexpr std::size_t VehicleAiPursuit = 0x70u;
 inline constexpr std::size_t HudGenericMessage = 0x2F0u;
 inline constexpr std::size_t HudLeaderBoard = 0x2FCu;
 inline constexpr std::size_t HudPursuitBoard = 0x300u;
@@ -484,5 +374,4 @@ inline constexpr std::size_t LeaderBoardRowCount = 4u;
 inline constexpr std::size_t HudMinimapColorCycle = 0xC0u;
 inline constexpr std::size_t HudMinimapPlayerMarker = 0x90u;
 inline constexpr std::size_t HudMinimapPlayerMarkerOverlay = 0x94u;
-inline constexpr std::size_t RacerPublishedRanking = RacerRanking + sizeof(int);
 } // namespace NFSMODSDK::MW05::layout
