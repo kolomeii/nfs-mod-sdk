@@ -1,0 +1,264 @@
+#pragma once
+
+#include <NFSMODSDK/Core/Memory.h>
+
+// Native type identities. Forward declarations let the
+// checked views exchange SDK pointers without asking MinGW to generate the
+// game's MSVC object layout, virtual destructors or absolute-address calls.
+// native:: holds opaque game identities; the classes that operate on them take the same names here.
+namespace NFSMODSDK::MW05::native
+{
+struct AICopManager;
+struct IActivity;
+struct IPursuitAI;
+struct IRoadBlock;
+struct GroundSupportRequest;
+
+namespace Attrib::Gen
+{
+struct pursuitescalation;
+struct pursuitlevels;
+struct pursuitsupport;
+} // namespace Attrib::Gen
+
+struct AITarget;
+struct IPursuit;
+struct IVehicle;
+struct IAIHelicopter;
+struct FECustomizationRecord;
+struct IVehicleAI;
+struct ISimable;
+struct IPerpetrator;
+struct GRaceStatus;
+struct GRacerInfo;
+struct GMilestone;
+struct GManager;
+struct GRaceBin;
+struct RigidBody;
+struct IRigidBody;
+struct WCollider;
+struct FEObject;
+struct FEText;
+struct ResourceFile;
+struct MusicFlow;
+struct MusicContext;
+struct CameraCollision;
+struct CameraVector;
+struct FEPackage;
+struct FEngManager;
+struct FECarRecord;
+struct CarPart;
+struct IconScrollerController;
+struct SmsContext;
+struct FECareerRecord;
+struct HudHeatMeter;
+struct CollisionEvent;
+struct TireDamageEvent;
+struct TireBlowoutMessage;
+struct GridMenu;
+struct GridMenuOption;
+struct HudGenericMessage;
+struct HudPursuitBoard;
+struct HudBustedMeter;
+struct HudGetAwayMeter;
+struct HudWidgetArray;
+struct HudMinimap;
+struct SetupFlow;
+struct StrategyFlow;
+struct RoadblockFlow;
+struct SimActivityImplementation;
+struct SimActivityNode;
+struct SoundAI;
+struct EAXCop;
+struct SpeechDispatcher;
+struct SpeechEvent;
+struct SpeechQueue;
+struct VoiceRegistry;
+struct InterfaceHandle;
+struct Ride;
+struct AttributeCollection;
+struct AttributeInstance;
+struct UIMilestones;
+struct BountyOption;
+struct BountyScreen;
+struct ReputationOverview;
+struct MapInterpolator;
+struct FrontendMap;
+struct FrontendMapResource;
+struct SimInterface;
+struct SimAttachable;
+struct SimObject;
+struct SelectablePart;
+struct CarCustomizeManager;
+struct PlayerCarDatabase;
+struct FrontendDatabase;
+struct UserProfile;
+struct CareerRaceRecord;
+struct CareerRaceDatabase;
+struct FEngScreenMetadata;
+struct FrontendOwner;
+struct FrontendScreenContext;
+struct FEngResourceChunk;
+struct IconOption;
+struct IconScroller;
+struct FrontendScreen;
+struct TextureInfo;
+struct IRigidVehicle;
+struct ISpikeable;
+struct VehicleNavigation;
+struct RoadNavigation;
+struct GRaceParameters;
+} // namespace NFSMODSDK::MW05::native
+
+namespace NFSMODSDK::MW05
+{
+using NFSMODSDK::GetField;
+} // namespace NFSMODSDK::MW05
+
+
+namespace NFSMODSDK::MW05
+{
+class ActiveVehicleAudioList;
+class Attachable;
+class AttributeCollection;
+class AttributeInstance;
+class AudioManager;
+class BountyOption;
+class BountyScreen;
+class CAICopManager;
+class CAITarget;
+class CFEText;
+class CFEngPackage;
+class CHelicopter;
+class CHudBustedMeter;
+class CHudGenericMessage;
+class CHudGetAwayMeter;
+class CHudHeatMeter;
+class CHudMinimap;
+class CHudPursuitBoard;
+class CHudWidgetArray;
+class CVehicle;
+class CameraAI;
+class CameraCollision;
+class CarAppearance;
+class CarCustomization;
+class CarCustomizeManager;
+class CarModelAttributes;
+class CarRecord;
+class CarSelectIterator;
+class CarSelectList;
+class CarSelect;
+class CarTypeDatabase;
+class CareerRaceDatabase;
+class CareerRaceRecord;
+class CollisionEvent;
+class EAXCop;
+class EAXDispatch;
+class FECareerRecord;
+class FECustomizationRecord;
+class FEObject;
+class FEPackage;
+class FEngManager;
+class FEngResourceChunk;
+class FEngScreenFactoryTable;
+class FEngScreenMetadata;
+class FrontendDatabase;
+class FrontendMap;
+class FrontendScreen;
+class GActivity;
+class GManager;
+class GMilestone;
+class GRaceBin;
+class GRaceParameters;
+class GRaceStatus;
+class GRacerInfo;
+class GameRandom;
+class GridMenuOption;
+class GridMenu;
+class IPerpetrator;
+class IPursuitAI;
+class IPursuit;
+class IRacerBustState;
+class IRigidBody;
+class IRigidVehicle;
+class ISimable;
+class ISpikeable;
+class IVehicleAI;
+class IVehicle;
+class IconOption;
+class IconScrollerController;
+class IconScroller;
+class MapInterpolator;
+class MusicContext;
+class MusicFlow;
+class PVehicleAttributes;
+class PlayerCarDatabase;
+class QuickRaceToggle;
+class RacerDriveTask;
+class RacerVehicle;
+class ReputationOverview;
+class ResourceFile;
+class RigidBody;
+class RoadNavigation;
+class RoadNavigationCursor;
+class RoadblockFlow;
+class ScreenEffects;
+class SelectablePart;
+class SetupFlow;
+class SimActivity;
+class SimObject;
+class SmsContext;
+class SoundAI;
+class SoundAiFacade;
+class SpeechEvent;
+class SpeechQueue;
+class StrategyFlow;
+class StringHash;
+class TextureInfo;
+class TireDamageEvent;
+class TrackCopCameraMover;
+class UIMilestones;
+class UserProfile;
+class VehicleList;
+class VehicleNavigation;
+class VoiceRegistry;
+class WCollider;
+class WorldCollisionTrace;
+enum class AIAction;
+enum class AICommandResult;
+enum class AIGoal;
+enum class AITargetKind;
+enum class CarCustomizationStatus;
+enum class CarRecordFilter;
+enum class CareerCarCreateStatus;
+enum class EPoliceSuspectManeuver;
+enum class PerformancePartType : int;
+enum class PursuitFormation : int;
+enum class PursuitStatus : int;
+enum class RaceContext : int;
+enum class RaceResultReadStatus;
+enum class RaceType : int;
+enum class SpeechDelivery : std::uint8_t;
+enum class SpeechSearchResult;
+struct AIState;
+struct CarRecordSnapshot;
+struct CarSelectEntry;
+struct CareerCarContext;
+struct CareerCarCreateResult;
+struct PursuitDiagnosticState;
+struct PursuitMilestoneDisplay;
+struct PursuitRuntimeState;
+struct PursuitTakedownDetails;
+struct RaceResultSnapshot;
+struct SoundAiBullhornUpdate;
+struct SoundAiBustedOutcomeUpdate;
+struct SoundAiCooldownRecoveryUpdate;
+struct SoundAiPursuitContextUpdate;
+struct SoundAiPursuitStartReportUpdate;
+struct SoundAiRoadblockUpdate;
+struct SoundAiRuntimeState;
+struct SoundAiSuspectManeuverUpdate;
+struct SoundAiVisualContactUpdate;
+struct SoundAiVoiceActorUpdate;
+struct VehicleInterfaceHandles;
+} // namespace NFSMODSDK::MW05

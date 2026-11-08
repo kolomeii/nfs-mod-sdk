@@ -6,7 +6,7 @@ if (NOT WIN32 OR CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif ()
 
 # A mod builds only the game it targets: set(NFSMODSDK_GAMES MW05) before add_subdirectory().
-set(NFSMODSDK_GAMES "MW05" CACHE STRING "Game profiles to build")
+set(NFSMODSDK_GAMES "MW05;UC08" CACHE STRING "Game profiles to build")
 option(NFSMODSDK_BUILD_TESTS "Compile every SDK header on its own" OFF)
 
 function(nfsmodsdk_configure_target target)

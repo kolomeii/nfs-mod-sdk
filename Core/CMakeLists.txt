@@ -1,5 +1,6 @@
 add_library(NFSMODSDK_Core STATIC
         src/CodePatch.cpp
+        src/Diagnostics.cpp
         src/GameMemory.cpp
 )
 add_library(NFSMODSDK::Core ALIAS NFSMODSDK_Core)

@@ -89,7 +89,7 @@ inline constexpr std::uintptr_t GetRacerGameElement = 0x0060DB60u;
 inline constexpr std::uintptr_t GetRaceType = 0x005FAA20u;
 // Standard race-completion entry used by checkpoint/lap scripts for both
 // player and AI participants. Police races intercept this entry and publish
-// their arrest outcome through GRaceStatusView instead of replaying a lap finish.
+// their arrest outcome through GRaceStatus instead of replaying a lap finish.
 inline constexpr std::uintptr_t NotifyRaceFinished = 0x006119F0u;
 // Queues EShowRaceOverMessage for the first local player. This is only the
 // transient placement message; it does not open the post-race frontend.
