@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace NFSMODSDK::UC08::mission
@@ -135,6 +136,9 @@ inline constexpr std::array<unsigned char, 32> DistrictMapSha256 = {
     0x33, 0x07, 0x6B, 0x3A, 0x44, 0x70, 0xBE, 0x61, 0xBB, 0x8C, 0xE6, 0xA4, 0x6B, 0xE1, 0x73, 0x80};
 inline constexpr std::array<unsigned char, 8> LoadGameplaySignature = {0x6A, 0xFF, 0x68, 0x18, 0x59, 0xBA, 0x00, 0x64};
 inline constexpr std::array<unsigned char, 8> StartEventSignature = {0x53, 0x55, 0x56, 0x57, 0x8B, 0xD9, 0xE9, 0x4A};
+// GHub::StartEventFromKey prologue before its relative jmp: push ebx/ebp/esi/edi, mov ebx,ecx.
+// Whole instructions without relative operands; also the entry the Lua binding GHub.StartEventFromKey calls.
+inline constexpr std::size_t StartEventPrologueSize = 6;
 inline constexpr std::array<unsigned char, 8> FindEventSignature = {0x55, 0x57, 0x8B, 0xF9, 0x33, 0xC0, 0x33, 0xED};
 inline constexpr std::array<unsigned char, 8> RequestResourceSignature = {0x8B, 0x44, 0x24, 0x20, 0x8B, 0x4C, 0x24, 0x1C};
 inline constexpr std::array<unsigned char, 8> ResourceCompleteSignature = {0x83, 0x79, 0x38, 0x00, 0x74, 0x0C, 0x83, 0x79};
