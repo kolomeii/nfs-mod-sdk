@@ -28,6 +28,9 @@ inline constexpr std::uintptr_t RacecarPerpetrator = 0x00BDD60C;
 inline constexpr std::uintptr_t Perpetrator = 0x00BDCF8C;
 inline constexpr std::uintptr_t SetPursuitHeat = 0x00418250;
 inline constexpr std::uintptr_t PursuitHeatEscalationCall = 0x00453639;
+// Pursuit escalation (0x00418878..0x004188F7): when pending ([+0x138]) outside a race, the heat
+// jumps to maximum heat (+0xF8) plus an integer of the current pursuitlevels row (+0x110).
+inline constexpr std::uintptr_t PursuitEscalationJumpCall = 0x004188F7;
 inline constexpr std::uintptr_t HeatUpNotificationCall = 0x00433071;
 inline constexpr std::uintptr_t HeatUpNotification = 0x0040CEC0;
 } // namespace address
@@ -39,8 +42,9 @@ inline constexpr std::size_t PursuitHeat = 0xF4;
 inline constexpr std::size_t PursuitBaseHeat = 0xF0;
 inline constexpr std::size_t PursuitMaximumHeat = 0xF8;
 } // namespace layout
-inline constexpr std::array<vehicle::EntrySignature, 8> EntrySignatures = {{
+inline constexpr std::array<vehicle::EntrySignature, 9> EntrySignatures = {{
     {address::PursuitHeatEscalationCall, {0xE8, 0x12, 0x4C, 0xFC, 0xFF}, 5},
+    {address::PursuitEscalationJumpCall, {0xE8, 0x54, 0xF9, 0xFF, 0xFF}, 5},
     {address::ConstructConfiguration, {0x8B, 0xC1, 0x8B, 0x4C, 0x24, 0x04, 0x33, 0xD2}, 8},
     {address::FindConfiguration, {0xE9, 0x3C, 0x11, 0xFF, 0xFF}, 5},
     {address::GetHeat, {0xD9, 0x41, 0x14, 0xC3}, 4},

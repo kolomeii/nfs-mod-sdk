@@ -81,6 +81,9 @@ inline constexpr std::uintptr_t SetCopVoiceSight = 0x007CBF10;
 inline constexpr std::uintptr_t SetCopVoiceTargetPosition = 0x007CBF50;
 inline constexpr std::uintptr_t ConstructCopVoice = 0x007CEBB0;
 inline constexpr std::uintptr_t ConstructCopVoiceCall = 0x007DCE35;
+// AddCop (0x007DCB00): EAX = vehicle key (IVehicle slot 0x6C); `cmp eax, FederalVehicleKey; jne`
+// marks the federal unit category for the native AI police Porsche (pvehicle cop_car_por_06).
+inline constexpr std::uintptr_t FederalVehicleCompare = 0x007DCB84;
 inline constexpr std::uintptr_t SetCopVoiceType = 0x009B6980;
 inline constexpr std::uintptr_t SetCopVoiceVariant = 0x007C9600;
 inline constexpr std::uintptr_t ExchangeCopVoice = 0x007C9D40;
@@ -157,6 +160,11 @@ inline constexpr std::array<VoiceMethod, 10> CopVoiceMethods = {{
 // allocated by SoundAI; these two values select the player's voice persona.
 inline constexpr unsigned PlayerVoiceType = 1;
 inline constexpr unsigned PlayerVoiceVariant = 1;
+inline constexpr unsigned FederalVehicleKey = 0x1458A450; // pvehicle/cop_car_por_06
+inline constexpr unsigned FederalUnitCategory = 3; // 0x007DCC09, argument of the unit allocator 0x007D1C10
+// 0x007DCB84: cmp eax, FederalVehicleKey (5 bytes); jne 0x007DCB92 (2 bytes).
+inline constexpr std::array<unsigned char, 5> FederalVehicleCompareBytes = {0x3D, 0x50, 0xA4, 0x58, 0x14};
+inline constexpr std::array<unsigned char, 2> FederalVehicleBranchBytes = {0x75, 0x07};
 // UnitDisabled maps a zero native argument to its first report variant.
 inline constexpr unsigned DisabledReportDefault = 0;
 // Scalar direction/street inputs consumed synchronously by DispatchVoiceActor's

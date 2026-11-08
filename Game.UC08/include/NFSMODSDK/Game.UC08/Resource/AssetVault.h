@@ -2,6 +2,7 @@
 
 #include <NFSMODSDK/Game.UC08/Resource/AssetLoadingAbi.h>
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
+#include <NFSMODSDK/Game.UC08/NativeMemory.h>
 
 namespace NFSMODSDK::UC08::asset_vault
 {
@@ -49,5 +50,29 @@ inline void FreeFileBuffer(void* buffer)
 {
     using Method = Vault*(__cdecl*)(const char*, void*, std::uint32_t, void**);
     return NativeFunction<Method>{asset_loading::address::RegisterVlt}(name, validatedData, size, outAux);
+}
+// True after the boot stage LoadCarsVaultsStage mounted GLOBAL\cars_vault.BIN.
+[[nodiscard]] inline bool IsCarsVaultMounted()
+{
+    return ReadPreferred<Vault*>(asset_loading::address::CarsVault) != nullptr;
+}
+
+// Stock LoadCarsVault sequence (6AC850) for another validated VPAK file: read with the
+// vault flags, mount group `groupName` with a copied BIN and the cars allocator context,
+// then free the file buffer. Call on the game thread in the boot phase that mounts
+// cars_vault; the caller validates the file (MountVpak has no missing-group guard).
+// outBinData must outlive the vault. Returns the game-owned vault or nullptr.
+[[nodiscard]] inline Vault* MountVaultFile(const char* path, const char* groupName, void** outBinData)
+{
+    std::uint32_t size = 0;
+    void* buffer = ReadWholeFile(path, &size);
+    if (!buffer)
+    {
+        return nullptr;
+    }
+    auto* vault = MountVpak(buffer, groupName, outBinData, asset_loading::StockVaultMountFlags,
+                            ReadPreferred<std::uint32_t>(asset_loading::address::CarsVaultAllocatorContext), true);
+    FreeFileBuffer(buffer);
+    return vault;
 }
 } // namespace NFSMODSDK::UC08::asset_vault
