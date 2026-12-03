@@ -71,10 +71,7 @@ inline constexpr char CreateChildIcon[] = "CreateChildIcon";
 inline constexpr char PoliceSymbol[] = "mcInEventIconPursuitCop";
 inline constexpr char HelicopterSymbol[] = "mcInEventIconHelicopter";
 inline constexpr char RacerSymbol[] = "mcInEventIconRacerRacing";
-inline constexpr char InterceptorSymbol[] = "pc_interceptor_icon_mc";
 inline constexpr std::array<const char*, 2> MapMovies = {"DistrictView", "WorldView"};
-inline constexpr std::array<const char*, 2> InterceptorMapMovies = {
-    "PoliceCareerDistrictMap.swf", "PoliceCareerWorldMap.swf"};
 inline constexpr char IconNameFormat[] = "mciEventIcon%u";
 inline constexpr char IconPathFormat[] = "mciEventIconHolder.%s";
 inline constexpr std::array<vehicle::EntrySignature, 20> EntrySignatures = {{

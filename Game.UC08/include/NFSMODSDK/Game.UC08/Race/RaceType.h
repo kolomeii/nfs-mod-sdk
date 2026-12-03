@@ -22,9 +22,6 @@ enum class RaceType : std::int32_t
     Mission = 10,
     Shop = 11,
     NotSupported = 12,
-    NumTypes = 13, // Native sentinel: do not enlarge native tables with this value.
-    Interceptor = 64
+    NumTypes = 13 // Native sentinel: do not enlarge native tables with this value.
 };
-static_assert(static_cast<int>(RaceType::Interceptor) > static_cast<int>(RaceType::NumTypes));
-static_assert(static_cast<int>(RaceType::Interceptor) <= INT8_MAX); // GRaceParameters caches a signed byte.
 }

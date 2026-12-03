@@ -1,5 +1,7 @@
 #pragma once
 
+#include <NFSMODSDK/Core/FileDigest.h>
+
 #include <NFSMODSDK/Game.UC08/Frontend/MenuIds.h>
 
 #include <array>
@@ -296,7 +298,7 @@ using address::SetMenuTree;
 using address::TreeNodeVtable;
 
 bool VerifyExecutable();
-bool VerifyFileSha256(const wchar_t* path, const std::array<unsigned char, 32>& expected);
+using NFSMODSDK::VerifyFileSha256;
 std::uintptr_t Rebase(std::uintptr_t preferredAddress);
 bool IsReadable(const void* address, std::size_t size);
 } // namespace NFSMODSDK::UC08
