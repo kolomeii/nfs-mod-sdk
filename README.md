@@ -95,6 +95,10 @@ request means it was accepted, not that the vehicle is loaded. The game
 profile owns addresses and signatures; the mod owns timing, fallback policy,
 custom content IDs and which hooks it installs.
 
+### Undercover: read-only police speech reference
+
+[Police speech reference](Game.UC08/docs/police-speech-reference.md) lists all 242 stock event descriptors and the RU/EN sample banks. Include `Audio/PoliceSpeechCatalog.h` to look up an event for an existing playback system. The catalog does not play audio or modify game state.
+
 ## Check
 
 ```sh
