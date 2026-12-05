@@ -1,5 +1,6 @@
 add_library(NFSMODSDK_UC08 STATIC
         src/ExecutableProfile.cpp
+        src/Steam1001Runtime.cpp
         src/Input/GameDevice.cpp
         src/World/EncounterManager.cpp
         src/Race/MissionStatus.cpp
