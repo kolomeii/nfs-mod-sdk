@@ -15,4 +15,32 @@ inline constexpr std::array<unsigned char, 20> FederalCollectionRead = {
     0x8B, 0x13, 0x8B, 0xF0, 0x8B, 0x42, 0x6C, 0x8B, 0xCB, 0x89,
     0x74, 0x24, 0x30, 0xC6, 0x44, 0x24, 0x17, 0x00, 0xFF, 0xD0};
 inline constexpr std::size_t VehicleKeySlot = 0x74;
+
+// SoundAI::UpdateParticipants looks up, adds and removes CopVoiceActor by simable owner.
+inline constexpr std::uintptr_t FindActorCall = 0x007E100E;
+inline constexpr std::uintptr_t AddCopCall = 0x007E13EB;
+inline constexpr std::uintptr_t RemoveCopCall = 0x007E145E;
+inline constexpr std::uintptr_t RemoveCop = 0x007D3760;
+inline constexpr std::uintptr_t CopVoiceVtable = 0x00C25F44;
+inline constexpr std::uintptr_t UpdateCopVoice = 0x007CECF0;
+inline constexpr std::uintptr_t SetCopVoiceActive = 0x007CC050;
+inline constexpr std::uintptr_t SetCopVoicePursuing = 0x007C9720;
+inline constexpr std::uintptr_t SetCopVoiceSight = 0x007CBED0;
+inline constexpr std::uintptr_t SetCopVoiceTargetPosition = 0x007CBF10;
+// 7E0628..7E065F checks banks 09/10 before calling the native FBIEngage submission.
+inline constexpr std::size_t IsFederalSlot = 0x1E0;
+inline constexpr std::size_t EngageSlot = 0x16C;
+inline constexpr std::uintptr_t IsFederal = 0x007C9EA0;
+inline constexpr std::uintptr_t Engage = 0x007D9CF0;
+inline constexpr std::uintptr_t EngageDescriptor = 0x00D552C0;
+inline constexpr std::uintptr_t SubmitSpeech = 0x007D2410;
+inline constexpr std::size_t ActorBank = 0x0C;
+inline constexpr std::array<unsigned char, 7> AddCopPrefix = {0x6A,0xFF,0x68,0xBB,0x57,0xBB,0x00};
+inline constexpr std::array<unsigned char, 9> RemoveCopPrefix = {0x56,0x8B,0xF1,0x8B,0x46,0x54,0x2B,0x46,0x50};
+inline constexpr std::array<unsigned char, 15> EngagePrefix = {
+    0x51,0x8B,0x41,0x0C,0x51,0x68,0x64,0x37,0x28,0x01,0x68,0xC0,0x52,0xD5,0x00};
+// Queued requests retain their actor until playback drains.
+inline constexpr std::uintptr_t GameSpeech = 0x01283130;
+inline constexpr std::uintptr_t GameSpeechVtable = 0x00C26684;
+inline constexpr std::array<std::uintptr_t, 4> SpeechQueues = {0x01283884, 0x01283898, 0x012838AC, 0x012838C0};
 }

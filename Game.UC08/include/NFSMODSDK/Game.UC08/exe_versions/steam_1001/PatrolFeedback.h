@@ -6,17 +6,104 @@
 
 namespace NFSMODSDK::UC08::exe_versions::steam_1001::feedback
 {
+// Boot request for GLOBAL\INGAMEB.LZC and IGenericMessage::ShowMessage.
+inline constexpr std::uintptr_t RequestInGameB = 0x005F6DA7;
+inline constexpr std::uintptr_t ShowMessageSlot = 0x00BF8CB8;
+inline constexpr std::uintptr_t ShowMessage = 0x005CCE50;
+inline constexpr std::array<unsigned char, 12> ShowMessagePrefix = {
+    0x53,0x8B,0x5C,0x24,0x18,0x55,0x56,0x57,0x8B,0x7C,0x24,0x28};
+// PVehicle::ISimable::GetPlayer in the player-only branches of
+// AICopManager::OnPerpEscaped and the FEPlayerPostPursuit producer.
+inline constexpr std::uintptr_t ResultPlayerSlot = vehicle::PVehicleSimableVtable + 0x20;
+inline constexpr std::uintptr_t ResultPlayer = 0x008D1620;
+inline constexpr std::array<unsigned char, 4> ResultPlayerPrefix = {0x8B,0x41,0x54,0xC3};
+inline constexpr std::array<std::uintptr_t, 3> ResultPlayerReturns{0x41D741, 0x41D92F, 0x41DE62};
+
+// EShowMilestones::OnPauseRequest and FE::PostRace's pursuit-only summary.
+// WantedCommand consumes and deletes FEPlayerPostPursuit during screen setup.
+inline constexpr std::uintptr_t PauseManager = 0x00D992BC;
+inline constexpr std::uintptr_t RequestPause = 0x0054E8F0;
+inline constexpr unsigned PostPursuitState = 14, PostPursuitSummary = 3;
+inline constexpr std::uintptr_t EnsurePostPursuit = 0x00523120, PostPursuitInstance = 0x00D8E1B8;
+inline constexpr std::uintptr_t FormatSummaryCall = 0x005B3A4F, FormatSummary = 0x005A8710;
+inline constexpr std::uintptr_t AddSummaryTime = 0x005A73B0, AddSummaryCount = 0x00565890;
+inline constexpr std::size_t SetSummaryTitle = 0x5C;
+inline constexpr std::array<unsigned char, 9> RequestPausePrefix = {0x6A,0xFF,0x68,0x1F,0xAA,0xB9,0x00,0x64,0xA1};
+inline constexpr std::array<unsigned char, 8> EnsurePostPursuitPrefix = {0xA1,0xB8,0xE1,0xD8,0x00,0x56,0x33,0xF6};
+inline constexpr std::array<unsigned char, 9> FormatSummaryPrefix = {0x56,0x8B,0xF1,0x8B,0x0D,0x14,0xDB,0xD2,0x00};
+inline constexpr std::array<unsigned char, 6> AddSummaryTimePrefix = {0x81,0xEC,0x08,0x01,0x00,0x00};
+inline constexpr std::array<unsigned char, 6> AddSummaryCountPrefix = {0x81,0xEC,0x84,0x00,0x00,0x00};
+
+struct PostPursuit
+{
+    std::uintptr_t table;
+    unsigned outcome, event, deployed, disabled, field14, count;
+    unsigned reserved[5];
+    float seconds;
+};
+struct WantedCommand
+{
+    unsigned header[6];
+    unsigned deployed, disabled;
+    unsigned reserved[2];
+    unsigned count;
+    unsigned other[5];
+    float seconds;
+};
+static_assert(offsetof(PostPursuit, seconds) == 0x30 && offsetof(WantedCommand, seconds) == 0x40);
+
+// DrawRaceCar -> DrawPerformanceCar -> DrawCar. The base call populates
+// one render packet for the current IVehicle, including its world-space HUD.
+inline constexpr std::uintptr_t DrawCarCall = 0x0072F87C, DrawCar = 0x0072F150;
+inline constexpr std::size_t DrawVehicle = 0x84;
+inline constexpr std::array<unsigned char, 9> DrawCarPrefix = {0x83,0xEC,0x20,0x56,0x57,0x8B,0x7C,0x24,0x2C};
+inline constexpr std::uintptr_t ReadDrawVehicle = 0x0072F3DA;
+inline constexpr std::array<unsigned char, 13> ReadDrawVehiclePrefix = {
+    0x8B,0x8E,0x84,0x00,0x00,0x00,0x8B,0x11,0x8B,0x42,0x04,0xFF,0xD0};
+inline constexpr std::uintptr_t WriteDamageBar = 0x0072F453;
+inline constexpr std::array<unsigned char, 23> WriteDamageBarPrefix = {
+    0x89,0x87,0xC4,0x00,0x00,0x00,0xF3,0x0F,0x11,0x87,0xBC,0x00,0x00,0x00,
+    0x8B,0x4D,0x6C,0x89,0x8F,0xC0,0x00,0x00,0x00};
+struct CarDrawPacket
+{
+    std::byte beforeIndicator[0xBC];
+    float fraction;
+    unsigned texture, color;
+    unsigned markerTexture, markerColor;
+};
+static_assert(offsetof(CarDrawPacket, fraction) == 0xBC && offsetof(CarDrawPacket, texture) == 0xC0 &&
+              offsetof(CarDrawPacket, color) == 0xC4 && offsetof(CarDrawPacket, markerTexture) == 0xC8 &&
+              offsetof(CarDrawPacket, markerColor) == 0xCC);
+
+// FEngHud's service returns after mask propagation and widget updates.
+inline constexpr std::uintptr_t HudServiceSlot = 0x00BF8FC8, HudService = 0x005D51D0;
+inline constexpr std::array<unsigned char, 13> HudServicePrefix = {
+    0x8B,0x44,0x24,0x04,0x56,0x8B,0xF1,0x3B,0x86,0x64,0x03,0x00,0x00};
+// AIPursuit::UpdateMeters compares the arrest accumulator against this threshold.
+inline constexpr std::size_t ArrestElapsed = 0x04;
+inline constexpr std::uintptr_t ArrestThreshold = 0x00BD9A68;
 // HUDManager::Update, HeatMeter and the local pursuit blackboard producer.
 inline constexpr std::uintptr_t MaskCall = 0x5D5113, GetMask = 0x5CA090;
 // FEngHud owns EventZoneTrigger at +344. Update takes one stack argument.
 inline constexpr std::uintptr_t EventTable = 0x00BF9098;
 inline constexpr std::uintptr_t EventUpdateSlot = 0x00BF909C;
+// FeHudManager consumes the local HUD queue after the EventZoneTrigger update.
+inline constexpr std::uintptr_t PeekHUDActionCall = 0x005CD846, PeekAction = 0x006820A0;
+inline constexpr std::uintptr_t RequestDrivingPause = 0x005C9F70;
+inline constexpr std::array<unsigned char, 8> RequestDrivingPausePrefix = {0x6A,0xFF,0x68,0x7F,0xFD,0xB9,0x00,0x64};
+inline constexpr std::array<unsigned char, 8> PeekActionPrefix = {0x83,0x79,0x04,0x00,0x7E,0x13,0x8B,0x41};
 inline constexpr std::uintptr_t EventUpdate = 0x005CDAB0;
 inline constexpr std::uintptr_t Animate = 0x0054D7B0;
 inline constexpr std::uintptr_t IsAnimation = 0x0054D8B0;
 inline constexpr std::uintptr_t SetText = 0x005A3680;
 inline constexpr std::uintptr_t TextFormat = 0x00BF8658;
-inline constexpr std::uintptr_t FindObject = 0x00585A30;
+// FEngHud's generic lookup returns groups, strings and images. FindImage
+// rejects every type except FEImage, including the patrol card containers.
+inline constexpr std::uintptr_t FindImage = 0x00585A30;
+inline constexpr std::uintptr_t FindObject = 0x005859C0;
+inline constexpr std::array<unsigned char, 11> FindObjectResult = {
+    0xE8,0x9C,0x5D,0x05,0x00,0x85,0xC0,0x75,0x02,0x33,0xC0};
+inline constexpr std::uintptr_t FindObjectReturnPath = 0x005859DF;
 inline constexpr std::array<unsigned char, 9> EventUpdatePrefix = {0x56,0x8B,0xF1,0x8B,0x0D,0xC0,0x6D,0xDE,0x00};
 inline constexpr std::uintptr_t HeatTable = 0xBF9080, Visible = 0x54D780;
 inline constexpr std::uintptr_t HeatCall = 0x5C4123, ReadFloat = 0x519380;
@@ -29,8 +116,16 @@ inline constexpr std::array<unsigned char, 8> VisiblePrefix{0x8B,0x44,0x24,0x04,
 // LocalPlayer::GetSimable adjustor shared by ICause and SoundAI.
 inline constexpr std::uintptr_t PlayerJump = 0x7C2C53, PlayerSimable = 0x4DAE50;
 inline constexpr std::uintptr_t SoundAI = 0x1284380, SoundTable = 0xC2628C;
-inline constexpr std::array<std::uintptr_t, 6> SuspectCalls{
-    0x7DC188, 0x7DC1A4, 0x7DC2DD, 0x7DC30D, 0x7DC438, 0x7DC468};
+// RoadDirection asks for the road, rigid body heading and speed separately.
+inline constexpr std::uintptr_t PositionJump = 0x007C2C93, PlayerPosition = 0x007C3470;
+inline constexpr std::array<std::uintptr_t, 2> PositionCalls{0x7DC41A, 0x7E2132};
+// SoundAI IPlayer::GetSimable only: outcome, motion, damage, world
+// contact, model/telemetry and the service's deferred vehicle reports.
+inline constexpr std::array<std::uintptr_t, 24> SuspectCalls{
+    0x7CFBAE, 0x7CFC42, 0x7CFCA9, 0x7CFCBB, 0x7CFCF7, 0x7CFD23,
+    0x7CFF24, 0x7CFF35, 0x7CFF74, 0x7D008C, 0x7D046C, 0x7D3DAD,
+    0x7D71AC, 0x7D71C7, 0x7DC188, 0x7DC1A4, 0x7DC2DD, 0x7DC30D,
+    0x7DC438, 0x7DC468, 0x7DCBE1, 0x7E2E02, 0x7E2E3A, 0x7E2E72};
 inline constexpr std::array<std::uintptr_t, 4> CollisionIdentityReturns{
     0x433063, 0x433279, 0x4334B1, 0x433507};
 inline constexpr std::uintptr_t Collision = 0x432F10, Report = 0x621A70;
