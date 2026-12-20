@@ -16,6 +16,7 @@ class FECars
 public:
     void SetHeat(float heat);
     void HideHeatMeter();
+    void SetStatsVisibility(const char* method);
 };
 class FEPauseStateManager
 {

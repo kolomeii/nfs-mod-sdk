@@ -45,31 +45,62 @@ void* LocalVehicle()
 
 Host IdentifyHost()
 {
-    // Fingerprint the actual main module, not a file beside the ASI or a guessed filename.
-    wchar_t path[32768]{};
-    const DWORD length = GetModuleFileNameW(nullptr, path, static_cast<DWORD>(sizeof(path) / sizeof(*path)));
-    if (!length || length >= sizeof(path) / sizeof(*path))
-        return Host::Other;
-    WIN32_FILE_ATTRIBUTE_DATA file{};
-    if (!GetFileAttributesExW(path, GetFileExInfoStandard, &file) || file.nFileSizeHigh || file.nFileSizeLow != FileSize)
-        return Host::Other;
-    return VerifyFileSha256(path, ExecutableSha256) ? Host::Steam1001 : Host::UnsupportedSteam;
+    static const Host host = []
+    {
+        // Fingerprint the actual main module, not a file beside the ASI or a guessed filename.
+        wchar_t path[32768]{};
+        const DWORD length = GetModuleFileNameW(nullptr, path, static_cast<DWORD>(sizeof(path) / sizeof(*path)));
+        if (!length || length >= sizeof(path) / sizeof(*path))
+            return Host::Other;
+        WIN32_FILE_ATTRIBUTE_DATA file{};
+        if (!GetFileAttributesExW(path, GetFileExInfoStandard, &file) || file.nFileSizeHigh || file.nFileSizeLow != FileSize)
+            return Host::Other;
+        return VerifyFileSha256(path, ExecutableSha256) ? Host::Steam1001 : Host::UnsupportedSteam;
+    }();
+    return host;
 }
 
 bool VerifyLightRuntime()
 {
     return VerifyExecutable() && Rebase(PreferredBase) == PreferredBase &&
            MatchesBytes(vehicle::PlayerGetSimable, vehicle::PlayerGetSimableBootstrapPrefix) &&
+           MatchesBytes(vehicle::PlayerGetPort, vehicle::PlayerGetPortBootstrapPrefix) &&
            MatchesBytes(vehicle::QueryInterface, vehicle::QueryInterfaceBootstrapPrefix) &&
            MatchesBytes(vehicle::VehicleInterfaceKey, vehicle::VehicleInterfaceKeyBootstrapPrefix) &&
            MatchesBytes(world::VehicleActive, world::VehicleActiveBootstrapPrefix) &&
            MatchesBytes(vehicle::IsDestroyed, vehicle::IsDestroyedCode) &&
+           MatchesBytes(vehicle::GetSimable, vehicle::GetSimableCode) &&
+           MatchesBytes(vehicle::GetPosition, vehicle::GetPositionThunk) &&
+           MatchesBytes(vehicle::GetPositionFromSimable, vehicle::GetPositionFromSimablePrefix) &&
            MatchesBytes(vehicle::GetLights, vehicle::GetLightsCode) &&
            MatchesBytes(vehicle::EnableLights, vehicle::EnableLightsCode) &&
            MatchesBytes(vehicle::DisableLights, vehicle::DisableLightsCode) &&
            ReadPreferred<std::uintptr_t>(vehicle::PVehicleVtable + vehicle::GetLightsSlot) == Rebase(vehicle::GetLights) &&
            ReadPreferred<std::uintptr_t>(vehicle::PVehicleVtable + vehicle::EnableLightsSlot) == Rebase(vehicle::EnableLights) &&
            ReadPreferred<std::uintptr_t>(vehicle::PVehicleVtable + vehicle::DisableLightsSlot) == Rebase(vehicle::DisableLights);
+}
+
+bool HasActiveLocalVehicle()
+{
+    auto* car = LocalVehicle();
+    return car && IsVehicleActive(car);
+}
+
+bool ResetLocalVehicleEmergencyLights()
+{
+    auto* car = LocalVehicle();
+    if (!car || !IsVehicleActive(car))
+        return false;
+    if (CheckLights(car, runtime::EmergencyLightMask))
+        DisableLights(car, runtime::EmergencyLightMask);
+    return true;
+}
+
+bool LocalVehicleHasEmergencyLights(const void* candidate)
+{
+    auto* car = candidate ? LocalVehicle() : nullptr;
+    return car && car == candidate && IsVehicleActive(car) && !IsVehicleDestroyed(car) &&
+           CheckLights(car, runtime::EmergencyLightMask);
 }
 
 bool ToggleLocalVehicleEmergencyLights(bool& enabled)

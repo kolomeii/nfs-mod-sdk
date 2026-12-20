@@ -13,6 +13,19 @@ namespace NFSMODSDK::UC08::exe_versions::steam_1001::vehicle
 inline constexpr std::uintptr_t PVehicleVtable = 0x00C19594;
 inline constexpr std::size_t PVehicleInterfaceOffset = 0xB8;
 inline constexpr std::size_t IsDestroyedSlot = 0xA8;
+inline constexpr std::size_t IsActiveSlot = 0xB4;
+inline constexpr std::size_t GetSimableSlot = 0x04;
+inline constexpr std::size_t GetPositionSlot = 0x0C;
+inline constexpr std::uintptr_t GetSimable = 0x006EAE00;
+inline constexpr std::array<unsigned char, 20> GetSimableCode = {
+    0x8D, 0x81, 0x48, 0xFF, 0xFF, 0xFF, 0x85, 0xC0, 0x74, 0x07, 0x8D, 0x81, 0x6C, 0xFF, 0xFF, 0xFF,
+    0xC3, 0x33, 0xC0, 0xC3};
+inline constexpr std::uintptr_t GetPosition = 0x006EB1C0;
+inline constexpr std::array<unsigned char, 11> GetPositionThunk = {
+    0x81, 0xE9, 0x94, 0x00, 0x00, 0x00, 0xE9, 0x05, 0xD9, 0xFF, 0xFF};
+inline constexpr std::uintptr_t GetPositionFromSimable = 0x006E8AD0;
+inline constexpr std::array<unsigned char, 16> GetPositionFromSimablePrefix = {
+    0x83, 0x79, 0x48, 0x00, 0x74, 0x0A, 0x8B, 0x49, 0x48, 0x8B, 0x01, 0x8B, 0x50, 0x20, 0xFF, 0xE2};
 inline constexpr std::size_t GetLightsSlot = 0xCC;
 inline constexpr std::size_t EnableLightsSlot = 0xD0;
 inline constexpr std::size_t DisableLightsSlot = 0xD4;
@@ -64,6 +77,7 @@ inline constexpr std::uintptr_t VehicleInterfaceKey = 0x00402990;
 inline constexpr std::array<unsigned char, 6> VehicleInterfaceKeyBootstrapPrefix = {
     0xB8, 0x20, 0x9A, 0xBD, 0x00, 0xC3};
 inline constexpr std::uintptr_t GetVehicleName = 0x006EAE30;
+inline constexpr std::size_t GetVehicleNameSlot = 0x68;
 inline constexpr std::array<unsigned char, 7> GetVehicleNameBootstrapPrefix = {
     0x8B, 0x41, 0x1C, 0x8B, 0x40, 0x18, 0xC3};
 inline constexpr std::uintptr_t GetVehicleKey = 0x006EAE60;
@@ -82,6 +96,9 @@ inline constexpr std::uintptr_t PlayerDestroyCleanup = 0x007C0AC0;
 inline constexpr std::array<unsigned char, 6> PlayerDestroyCleanupBootstrapPrefix = {
     0x51, 0xA1, 0x40, 0x99, 0x27, 0x01};
 inline constexpr std::uintptr_t SimableOwnerHandle = 0x00402A10;
+inline constexpr std::uintptr_t PVehicleSimableVtable = 0x00C1972C;
+inline constexpr std::size_t PVehicleSimableInterfaceOffset = 0x24;
+inline constexpr std::size_t SimableOwnerHandleSlot = 0x34;
 inline constexpr std::array<unsigned char, 4> SimableOwnerHandleBootstrapPrefix = {
     0x8B, 0x41, 0x34, 0xC3};
 inline constexpr std::uintptr_t SirenManagerUpdate = 0x00495F80;

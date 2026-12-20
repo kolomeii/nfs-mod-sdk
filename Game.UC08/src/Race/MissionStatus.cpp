@@ -5,6 +5,7 @@
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 
 #include <cmath>
 
@@ -32,26 +33,29 @@ const NativeFunction<const void*(__cdecl*)(unsigned, unsigned)> FindGameplayElem
 
 GGameStatus* GGameStatus::GetInstance()
 {
-    auto* status = ReadPreferred<GGameStatus*>(mission::address::GameStatus);
-    return ReadMemory<std::uintptr_t>(status) == Rebase(mission::address::GameStatusVtable) ? status : nullptr;
+    const auto& binding = GetExecutableBindings().mission;
+    auto* status = ReadPreferred<GGameStatus*>(binding.gameStatus);
+    return ReadMemory<std::uintptr_t>(status) == Rebase(binding.gameStatusVtable) ? status : nullptr;
 }
 
 bool GGameStatus::IsLoading() const
 {
-    return GetLoadingStatus(Field<const void>(this, mission::layout::GameStatusLoadingInterface)) != 0;
+    const auto loadState = BoundFunction(GetLoadingStatus, GetExecutableBindings().mission.loading);
+    return loadState(Field<const void>(this, mission::layout::GameStatusLoadingInterface)) != 0;
 }
 
 GMissionStatus* GMissionStatus::GetInstance()
 {
-    auto* status = ReadPreferred<GMissionStatus*>(mission::address::Status);
-    return ReadMemory<std::uintptr_t>(status) == Rebase(mission::address::StatusVtable) ? status : nullptr;
+    const auto& binding = GetExecutableBindings().mission;
+    auto* status = ReadPreferred<GMissionStatus*>(binding.status);
+    return ReadMemory<std::uintptr_t>(status) == Rebase(binding.statusVtable) ? status : nullptr;
 }
 
 unsigned GMissionStatus::GetEventKey() const
 {
     const auto getParameters = GetVirtualMethod<GetPointer>(this, mission::layout::StatusParameters);
     auto* parameters = getParameters ? getParameters(this) : nullptr;
-    if (ReadMemory<std::uintptr_t>(parameters) != Rebase(mission::address::ParametersVtable))
+    if (ReadMemory<std::uintptr_t>(parameters) != Rebase(GetExecutableBindings().mission.parametersVtable))
     {
         return 0;
     }
@@ -67,14 +71,15 @@ RaceType GMissionStatus::GetEventType() const
 
 bool GMissionStatus::TryGetStartTransform(Vector3& position, Vector3& forward) const
 {
+    const auto& binding = GetExecutableBindings().mission;
     const auto getParameters = GetVirtualMethod<GetPointer>(this, mission::layout::StatusParameters);
     const auto* parameters = getParameters ? getParameters(this) : nullptr;
-    if (ReadMemory<std::uintptr_t>(parameters) != Rebase(mission::address::ParametersVtable))
+    if (ReadMemory<std::uintptr_t>(parameters) != Rebase(binding.parametersVtable))
         return false;
     const auto getPosition = GetVirtualMethod<GetStartVector>(parameters, mission::layout::StartPosition);
     const auto getForward = GetVirtualMethod<GetStartVector>(parameters, mission::layout::StartForward);
-    if (reinterpret_cast<std::uintptr_t>(getPosition) != Rebase(mission::address::GetStartPosition) ||
-        reinterpret_cast<std::uintptr_t>(getForward) != Rebase(mission::address::GetStartForward))
+    if (reinterpret_cast<std::uintptr_t>(getPosition) != Rebase(binding.startPosition) ||
+        reinterpret_cast<std::uintptr_t>(getForward) != Rebase(binding.startForward))
         return false;
 
     Vector3 p{}, f{};
@@ -92,18 +97,19 @@ bool GMissionStatus::TryGetStartTransform(Vector3& position, Vector3& forward) c
 
 void GMissionStatus::SendScriptMessage(const char* message)
 {
-    Dispatch(this, message, mission::MessageFlags);
+    BoundFunction(Dispatch, GetExecutableBindings().mission.send)(this, message, mission::MessageFlags);
 }
 
 bool GMissionStatus::TryGetTimer(unsigned key, float& elapsed, float& limit) const
 {
-    const auto* constraint = FindGameplayElement(key, mission::ConstraintElementType);
-    if (ReadMemory<std::uintptr_t>(constraint) != Rebase(mission::address::ConstraintVtable))
+    const auto& binding = GetExecutableBindings().mission;
+    const auto* constraint = BoundFunction(FindGameplayElement, binding.findElement)(key, mission::ConstraintElementType);
+    if (ReadMemory<std::uintptr_t>(constraint) != Rebase(binding.constraintVtable))
     {
         return false;
     }
     const auto* listener = ReadMemory<const void*>(Field<const void>(constraint, mission::layout::ConstraintListener));
-    if (ReadMemory<std::uintptr_t>(listener) != Rebase(mission::address::TimerListenerVtable))
+    if (ReadMemory<std::uintptr_t>(listener) != Rebase(binding.timerListenerVtable))
     {
         return false; // Not activated yet, or the owning leg has already ended.
     }
@@ -114,11 +120,12 @@ bool GMissionStatus::TryGetTimer(unsigned key, float& elapsed, float& limit) con
 
 bool IsLocalPlayerPlacementReady()
 {
-    return ReadPreferred<void*>(mission::address::PlacementStreamingContext) != nullptr;
+    return ReadPreferred<void*>(GetExecutableBindings().mission.streamingContext) != nullptr;
 }
 
 bool TryPlaceLocalPlayer(const Vector3& position, const Vector3& forward, float speed, unsigned localPlayer)
 {
-    return IsLocalPlayerPlacementReady() && PlaceLocalPlayer(&position, &forward, speed, localPlayer);
+    const auto place = BoundFunction(PlaceLocalPlayer, GetExecutableBindings().mission.placement);
+    return IsLocalPlayerPlacementReady() && place(&position, &forward, speed, localPlayer);
 }
 }

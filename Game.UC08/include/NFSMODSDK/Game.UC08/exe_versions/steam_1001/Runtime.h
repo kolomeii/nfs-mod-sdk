@@ -11,5 +11,8 @@ enum class Host
 
 Host IdentifyHost();
 bool VerifyLightRuntime();
+bool HasActiveLocalVehicle();
+bool ResetLocalVehicleEmergencyLights();
+bool LocalVehicleHasEmergencyLights(const void* vehicle);
 bool ToggleLocalVehicleEmergencyLights(bool& enabled);
 }

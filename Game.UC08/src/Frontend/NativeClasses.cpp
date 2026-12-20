@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
@@ -13,33 +14,33 @@ void FEObject::SetColor(std::uint32_t color)
 
 std::uintptr_t FEUserProfileInitStage::Initialize()
 {
-    return functions::InitializeUserProfileStage(this);
+    return BoundFunction(functions::InitializeUserProfileStage, GetExecutableBindings().initProfile)(this);
 }
 
 Database::UserProfile* Database::UserProfile::GetInstance()
 {
-    return ReadPreferred<UserProfile*>(address::UserProfileSingleton);
+    return ReadPreferred<UserProfile*>(GetExecutableBindings().profileSingleton);
 }
 
 FEPlayerCarDB* Database::UserProfile::GetCarDB()
 {
-    return Field<FEPlayerCarDB>(this, layout::ProfileCarDB);
+    return Field<FEPlayerCarDB>(this, GetExecutableBindings().carDatabaseOffset);
 }
 
 DALManager* DALManager::GetInstance()
 {
-    return reinterpret_cast<DALManager*>(Rebase(address::DALManagerInstance));
+    return reinterpret_cast<DALManager*>(Rebase(GetExecutableBindings().dalManager));
 }
 
 std::uintptr_t DALManager::Execute(void* query, unsigned index)
 {
-    return functions::ExecuteQuery(this, query, index);
+    return BoundFunction(functions::ExecuteQuery, GetExecutableBindings().executeQuery)(this, query, index);
 }
 
 unsigned DALManager::GetInt(unsigned command, int a, int b, int c)
 {
     unsigned value = CarRecord::InvalidHandle;
-    functions::GetInt(this, command, &value, a, b, c);
+    BoundFunction(functions::GetInt, GetExecutableBindings().getDalInt)(this, command, &value, a, b, c);
     return value;
 }
 
@@ -56,7 +57,7 @@ void DALManager::RestoreActiveCar(unsigned preferredHandle)
         return;
     }
     const auto active = profile->RepairActiveCar(preferredHandle);
-    if (active == CarRecord::InvalidHandle ||
+    if (!GetExecutableBindings().hasShowroomRestore || active == CarRecord::InvalidHandle ||
         !MatchesBytes(address::GetCarSelection, address::GetCarSelectionPrefix) ||
         !MatchesBytes(address::SetSelectedCar, address::SetSelectedCarPrefix) ||
         !MatchesBytes(address::SetDALInt, address::SetDALIntPrefix))
@@ -89,22 +90,22 @@ void DALManager::RestoreActiveCar(unsigned preferredHandle)
 
 FECarsStateManager* FECarsStateManager::GetInstance()
 {
-    return ReadPreferred<FECarsStateManager*>(address::CarsSingleton);
+    return ReadPreferred<FECarsStateManager*>(GetExecutableBindings().carsSingleton);
 }
 
 std::uintptr_t FECarsStateManager::Initialize()
 {
-    return functions::InitializeCars(this);
+    return BoundFunction(functions::InitializeCars, GetExecutableBindings().carsInitialize)(this);
 }
 
 std::uintptr_t FECarsStateManager::Destroy(unsigned flags)
 {
-    return functions::DestroyCars(this, flags);
+    return BoundFunction(functions::DestroyCars, GetExecutableBindings().carsDestroy)(this, flags);
 }
 
 std::uintptr_t FECarsStateManager::Select(unsigned id, unsigned a, unsigned b)
 {
-    return functions::SelectCars(this, id, a, b);
+    return BoundFunction(functions::SelectCars, GetExecutableBindings().carsSelect)(this, id, a, b);
 }
 
 std::uintptr_t FECarLotStateManager::Initialize()
@@ -141,7 +142,7 @@ unsigned FEMyCarsStateManager::GetSelectedCarHandle() const
 
 void FEMyCarsStateManager::Sell()
 {
-    functions::SellGarage(this);
+    BoundFunction(functions::SellGarage, GetExecutableBindings().sellGarage)(this);
 }
 
 bool FEMyCarsStateManager::IsRemovalConfirmation() const
@@ -152,7 +153,7 @@ bool FEMyCarsStateManager::IsRemovalConfirmation() const
 
 std::uintptr_t FEMyCarsStateManager::OnDialogResult(unsigned result)
 {
-    return functions::GarageDialogResult(this, result);
+    return BoundFunction(functions::GarageDialogResult, GetExecutableBindings().garageDialogResult)(this, result);
 }
 
 std::uintptr_t FEMyCarsStateManager::SelectRow(unsigned index)

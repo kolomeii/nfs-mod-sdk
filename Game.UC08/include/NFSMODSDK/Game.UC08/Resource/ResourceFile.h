@@ -2,6 +2,7 @@
 
 #include <NFSMODSDK/Game.UC08/Resource/AssetLoadingAbi.h>
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
@@ -50,7 +51,7 @@ public:
     bool IsComplete() const
     {
         using Method = bool(__thiscall*)(const ResourceFile*);
-        return NativeFunction<Method>{asset_loading::address::IsResourceComplete}(this);
+        return NativeFunction<Method>{GetExecutableBindings().missionAssets.resourceComplete}(this);
     }
 
     // Create + SetAllocation(default flags) + Load. Retain the returned handle.
@@ -60,7 +61,7 @@ public:
     {
         using Method = ResourceFile*(__cdecl*)(const char*, Group, std::uint32_t, std::uint32_t,
                                               Completion, void*, std::uint32_t, std::uint32_t);
-        return NativeFunction<Method>{asset_loading::address::RequestResourceFile}(
+        return NativeFunction<Method>{GetExecutableBindings().missionAssets.requestResource}(
             path, group, flags, allocatorContext, callback, context, offset, sizeOverride);
     }
 
