@@ -38,6 +38,13 @@ inline constexpr std::uintptr_t Collision = 0x432F10, Report = 0x621A70;
 // The same packet's two owner handles are resolved at 41FA73 and 41FA90.
 inline constexpr std::uintptr_t CopKey = 0x00402A60;
 inline constexpr std::uintptr_t ResolveBody = 0x0041C190;
+// SoundAI secondary collision listener (+40), thiscall(packet), before impact filters.
+inline constexpr std::uintptr_t ContactSlot = 0x00C26244;
+inline constexpr std::uintptr_t Contact = 0x007D64B0;
+inline constexpr std::array<unsigned char, 11> ContactPrefix = {0x81,0xEC,0xAC,0x00,0x00,0x00,0x53,0x55,0x8B,0xAC,0x24};
+// AIVehicleRacer::SetGoal, slot FC. Reapplying the current key is a no-op.
+inline constexpr std::uintptr_t SetGoal = 0x00425840;
+inline constexpr std::array<unsigned char, 9> SetGoalPrefix = {0x56,0x8B,0xF1,0x8B,0x86,0x00,0x12,0x00,0x00};
 inline constexpr std::array<unsigned char, 9> ResolveBodyPrefix = {0x8B,0x54,0x24,0x04,0x85,0xD2,0x74,0x21,0xA1};
 // ENISScreenFlash(float, float) is constructed in the standard event pool.
 // Its constructor immediately applies the effect to view 1.
