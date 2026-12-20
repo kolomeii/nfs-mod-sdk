@@ -29,6 +29,34 @@ inline constexpr std::size_t SellSlot = 0xB8;
 inline constexpr std::uintptr_t InitializeMyCars = 0x005BBC70;
 inline constexpr std::uintptr_t GarageDialogResult = 0x005BBEF0;
 inline constexpr std::uintptr_t SellGarage = 0x00575EE0;
+inline constexpr std::uintptr_t BuildGarageCall = 0x005BBCCC;
+inline constexpr std::uintptr_t BuildGarage = 0x005B6120;
+inline constexpr std::uintptr_t CanSellForCash = 0x00567BC0;
+// SetGarageControls also queries the sale label when hiding controls after a discard.
+// The selected row can still hold a handle that has already left the database.
+inline constexpr std::array<std::uintptr_t, 3> CanSellForCashCalls = {0x005AA9CB, 0x00575F59, 0x00576246};
+// State 5 discards the car without going through the career money command.
+inline constexpr std::uintptr_t DiscardSelectCall = 0x005BBFFC;
+inline constexpr std::uintptr_t DiscardActivateCall = 0x005BC00A;
+inline constexpr std::uintptr_t DiscardRefreshCall = 0x005BC08C;
+inline constexpr std::uintptr_t SelectGarageRow = 0x005B60C0;
+inline constexpr std::uintptr_t ActivateGarageRow = 0x005A06E0;
+inline constexpr std::uintptr_t RefreshGarage = 0x00587020;
+inline constexpr std::uintptr_t SetGarageControls = 0x00576130;
+inline constexpr std::uintptr_t ProcessFrontendTransitions = 0x0057E860;
+inline constexpr std::uintptr_t DestroyMenuTree = 0x00652910;
+inline constexpr std::uintptr_t InvokeScreenStringMethod = 0x0054F3B0;
+inline constexpr std::uintptr_t RefreshMenuScreen = 0x005613A0;
+inline constexpr std::size_t RemovalDisabled = 0x7C;
+inline constexpr unsigned DiscardState = 5;
+inline constexpr unsigned ButtonArgumentCount = 2;
+inline constexpr char RemovalHelpButton[] = "X";
+inline constexpr char RemoveLabel[] = "~CUST_MYCARS_REMOVE";
+inline constexpr std::array<unsigned char, 7> BuildTreePrefix = {0x6A, 0xFF, 0x68, 0x38, 0xE5, 0xB9, 0x00};
+inline constexpr std::array<unsigned char, 6> DestroyTreePrefix = {0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x3B};
+inline constexpr std::array<unsigned char, 6> RefreshMenuPrefix = {0x6A, 0x00, 0x6A, 0x00, 0x68, 0x54};
+inline constexpr std::array<unsigned char, 6> ControlsPrefix = {0x56, 0x57, 0x8B, 0xF9, 0x8B, 0x47};
+inline constexpr std::array<unsigned char, 6> TransitionPrefix = {0x53, 0x56, 0x8B, 0xF1, 0x33, 0xDB};
 
 inline constexpr std::uintptr_t RemoveCarCommandVtable = 0x00BE6E08;
 inline constexpr std::size_t ExecuteSlot = 0x08;

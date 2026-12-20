@@ -46,6 +46,15 @@ inline constexpr std::array<unsigned char, 15> DisableLightsCode = {
     0x8B, 0x44, 0x24, 0x04, 0xF7, 0xD0, 0x21, 0x81, 0x9C, 0x00, 0x00, 0x00, 0xC2, 0x04, 0x00};
 
 // Static bootstrap address inventory. Prefixes verify disk identity, not hook overwrite length or ABI.
+// AICopManager primary receiver at 455549. The published ICopMgr is secondary (+40).
+inline constexpr std::uintptr_t BreakerManagerVtable = 0x00BDBA88;
+inline constexpr std::size_t BreakerVehicles = 0xC4;
+inline constexpr std::size_t BreakerVehicleCount = 0xCC;
+inline constexpr std::uintptr_t CopDamageVtable = 0x00C1BD70;
+inline constexpr std::uintptr_t ApplyExplosionSlot = 0x00C19578;
+inline constexpr std::uintptr_t ExplosionVtable = 0x00C1944C;
+inline constexpr std::uintptr_t ExplosionGetFlagsSlot = 0x00C1946C;
+inline constexpr std::uintptr_t ApplyExplosionFlagsReturn = 0x006DA9D6;
 inline constexpr std::uintptr_t UpdateBreakerZones = 0x0042D060;
 inline constexpr std::array<unsigned char, 9> UpdateBreakerZonesBootstrapPrefix = {
     0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8, 0x83, 0xEC, 0x08};

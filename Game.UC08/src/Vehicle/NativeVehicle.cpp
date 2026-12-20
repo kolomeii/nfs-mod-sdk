@@ -69,11 +69,12 @@ bool IVehicle::IsDestroyed() const
 void IVehicle::Disable()
 {
     auto* damage = IsSupported() ? ReadLiveMemory<void*>(Field<void>(this, vl::VehicleDamage)) : nullptr;
-    if (GetMethod(damage, vl::DisableDamageSlot) == Rebase(va::DisableDamage))
+    const auto disable = GetExecutableBindings().playerVehicle.disableDamage;
+    if (disable && GetMethod(damage, vl::DisableDamageSlot) == Rebase(disable))
     {
         // IDamageable secondary this. The native operation sets terminal damage
         // and queues EVehicleDestroyed; the ordinary game task observes it.
-        DisableDamage(damage);
+        BoundFunction(DisableDamage, disable)(damage);
     }
 }
 

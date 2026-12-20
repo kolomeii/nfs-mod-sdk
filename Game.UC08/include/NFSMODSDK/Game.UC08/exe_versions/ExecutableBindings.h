@@ -74,6 +74,11 @@ struct ExecutableBindings
     std::uintptr_t readInt, writeInt, memcardLoad, memcardDefaults, memcardManager, loadFailureFlag, hasLoadError;
     std::uintptr_t initProfile, createPreset, createOwned, presetAttrib, frontendAttrib, destroyAttrib, attribData;
     std::uintptr_t executeQuery, getDalInt, carsInitialize, carsDestroy, carsSelect, sellGarage, garageDialogResult;
+    struct Garage
+    {
+        std::uintptr_t executeRemove, selectRow, activateRow, refresh, setControls, processTransitions;
+        std::uintptr_t buildTree, destroyTree, invokeString, refreshScreen;
+    } garage;
     std::uintptr_t carLabel, carFrontend, manufacturer, manufacturerLabel, carUnlock, appendRow;
     std::uintptr_t stockQuery, pinkSlipQuery, ownedQuery;
     // Unavailable adjuncts do not change the stored role or native car selection.
@@ -106,7 +111,7 @@ struct ExecutableBindings
     struct PlayerVehicle
     {
         std::uintptr_t players, playerCount, getPlayerSimable, getPlayerPort, queryInterface, vehicleKey,
-            vehicleVtable, active, destroyed, position, getVehicleSimable;
+            vehicleVtable, active, destroyed, position, getVehicleSimable, disableDamage;
         const std::array<std::uintptr_t, 3>& playerVtables;
         std::size_t playerSimableSlot, playerPortSlot, simableOwner, vehiclePositionSlot, vehicleSimableSlot;
     } playerVehicle;
@@ -186,6 +191,8 @@ struct ExecutableBindings
         std::uintptr_t createEventIcons, findEventCall, eventCompleted, eventCompletedCall, eventFlags, eventFlagsCall,
             missionDescription, missionDescriptionCall, buildEventIcon, buildEventIconCall,
             buildSelectedEventIconCall, createEventSymbolCall, invokeScreen, factoryLoadSlot, loadAptPackage;
+        std::uintptr_t createFreeroamIcons, constructItem, constructBinding, allocate, allocator,
+            projectDistrict, projectWorld, getIconSize;
         const vehicle::EntrySignature* signatures;
         std::size_t signatureCount;
     } worldMapEvents;

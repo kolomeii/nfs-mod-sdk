@@ -15,6 +15,12 @@ inline constexpr std::uintptr_t ReadDatabaseInt = 0x00820C70;
 inline constexpr std::uintptr_t WriteDatabaseInt = 0x00821C20;
 inline constexpr std::uintptr_t CreatePresetRecord = 0x00524D60;
 inline constexpr std::uintptr_t CreateOwnedRecord = 0x0052D120;
+// This call alone enforces the ten-preset allowance. Stock cars use a different counter.
+inline constexpr std::uintptr_t OwnedPresetCountCall = 0x0052D187;
+inline constexpr std::uintptr_t OwnedPresetLimit = 0x0052D18C;
+inline constexpr std::uintptr_t CountMatchingRecords = 0x0051D260;
+inline constexpr unsigned OwnedPresetFilter = 0xF0100;
+inline constexpr std::array<unsigned char, 5> OwnedPresetLimitCheck = {0x83, 0xF8, 0x0A, 0x7C, 0x11};
 inline constexpr std::uintptr_t ConstructPresetRide = 0x00410720;
 inline constexpr std::uintptr_t FindAttribute = 0x004649B0;
 inline constexpr std::uintptr_t DestroyAttrib = 0x00468820;

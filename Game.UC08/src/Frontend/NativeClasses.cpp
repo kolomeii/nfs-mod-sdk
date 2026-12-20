@@ -158,17 +158,17 @@ std::uintptr_t FEMyCarsStateManager::OnDialogResult(unsigned result)
 
 std::uintptr_t FEMyCarsStateManager::SelectRow(unsigned index)
 {
-    return functions::SelectGarageRow(this, index);
+    return BoundFunction(functions::SelectGarageRow, GetExecutableBindings().garage.selectRow)(this, index);
 }
 
 std::uintptr_t FEMyCarsStateManager::ActivateRow(unsigned index)
 {
-    return functions::ActivateGarageRow(this, index);
+    return BoundFunction(functions::ActivateGarageRow, GetExecutableBindings().garage.activateRow)(this, index);
 }
 
 std::uintptr_t FEMyCarsStateManager::Refresh(unsigned result, unsigned visible)
 {
-    return functions::RefreshGarage(this, result, visible);
+    return BoundFunction(functions::RefreshGarage, GetExecutableBindings().garage.refresh)(this, result, visible);
 }
 
 void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, TreeLink&))
@@ -178,19 +178,23 @@ void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, Tre
     {
         return;
     }
-    auto* manager = ReadPreferred<void*>(address::FEManagerSingleton);
-    auto* screen = manager ? static_cast<FE::FEMainMenu*>(functions::FindScreen(manager, car_ui::CarsScreen)) : nullptr;
+    const auto& bindings = GetExecutableBindings();
+    const auto& garage = bindings.garage;
+    auto* manager = ReadPreferred<void*>(bindings.feManagerSingleton);
+    const auto find = BoundFunction(functions::FindScreen, bindings.findScreen);
+    auto* screen = manager ? static_cast<FE::FEMainMenu*>(find(manager, car_ui::CarsScreen)) : nullptr;
     if (!screen)
     {
         return;
     }
     TreeLink tree{&tree, &tree};
-    functions::BuildMenuTree(menu::CarsRoot, &tree);
-    functions::InvokeScreenStringMethod(screen, car_ui::ResetBreadcrumbs, nullptr, 1, "0");
+    BoundFunction(functions::BuildMenuTree, garage.buildTree)(menu::CarsRoot, &tree);
+    BoundFunction(functions::InvokeScreenStringMethod, garage.invokeString)(
+        screen, car_ui::ResetBreadcrumbs, nullptr, 1, "0");
     publish(*screen, tree);
-    functions::RefreshMenuScreen(screen);
-    functions::DestroyMenuTree(&tree);
-    functions::SetGarageControls(this, 0);
+    BoundFunction(functions::RefreshMenuScreen, garage.refreshScreen)(screen);
+    BoundFunction(functions::DestroyMenuTree, garage.destroyTree)(&tree);
+    BoundFunction(functions::SetGarageControls, garage.setControls)(this, 0);
     // Stock empty-list return, 5BC1F0..5BC210. Generic Cancel sets +25 and
     // cancels the parent Cars controller too, eventually entering free roam.
     *Field<bool>(parent, layout::CarsMenuRestored) = true;
@@ -198,7 +202,7 @@ void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, Tre
     *Field<bool>(this, layout::FrontendCancelParent) = false;
     *Field<FECarsStateManager*>(this, layout::FrontendTransitionTarget) = parent;
     *Field<unsigned>(this, layout::FrontendTransitionState) = layout::FrontendReturnToParent;
-    functions::ProcessFrontendTransitions(this);
+    BoundFunction(functions::ProcessFrontendTransitions, garage.processTransitions)(this);
     // The transition may release this controller. Do not access it afterward.
 }
 
