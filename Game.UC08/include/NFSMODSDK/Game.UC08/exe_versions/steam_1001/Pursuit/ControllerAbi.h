@@ -7,6 +7,17 @@
 namespace NFSMODSDK::UC08::exe_versions::steam_1001::pursuit_controller
 {
 inline constexpr std::uintptr_t CopManager = 0x00DE6DAC;
+// AICopManager passes borrowed IVehicle* vectors to its cache and service cleanup.
+inline constexpr std::uintptr_t ReleaseUnits = 0x0041DDB0;
+inline constexpr std::array<std::uintptr_t, 2> ReleaseUnitCalls{0x00437E21, 0x00438629};
+inline constexpr std::array<unsigned char, 10> ReleasePrefix{0x51,0x53,0x8B,0x5C,0x24,0x0C,0x8B,0x43,0x0C,0x57};
+struct UnitVector
+{
+    void* table;
+    void** items;
+    unsigned capacity;
+    unsigned count;
+};
 inline constexpr std::uintptr_t CopVtable = 0x00BDB9DC;
 inline constexpr std::size_t CopInterface = 0x40;
 inline constexpr std::uintptr_t CopManagerPublish = 0x0043D946;

@@ -34,6 +34,14 @@ inline constexpr std::uintptr_t IsFederal = 0x007C9EA0;
 inline constexpr std::uintptr_t Engage = 0x007D9CF0;
 inline constexpr std::uintptr_t EngageDescriptor = 0x00D552C0;
 inline constexpr std::uintptr_t SubmitSpeech = 0x007D2410;
+// CopVoiceActor::CallForRB and DispatchVoiceActor::DispRBReply, 7DACBE / 7D8CFF.
+inline constexpr std::uintptr_t RoadblockRequest = 0x00D556D0;
+inline constexpr std::uintptr_t RoadblockRequestData = 0x012837A4;
+inline constexpr std::uintptr_t RoadblockReply = 0x00D556E0;
+inline constexpr std::uintptr_t RoadblockReplyData = 0x012833C4;
+inline constexpr std::uintptr_t DispatchVoiceVtable = 0x00C25EB4;
+inline constexpr std::size_t RoadblockOfficer = 0xEC;
+inline constexpr std::array<unsigned char, 7> SubmitPrefix = {0x6A,0xFF,0x68,0x19,0x55,0xBB,0x00};
 inline constexpr std::size_t ActorBank = 0x0C;
 inline constexpr std::array<unsigned char, 7> AddCopPrefix = {0x6A,0xFF,0x68,0xBB,0x57,0xBB,0x00};
 inline constexpr std::array<unsigned char, 9> RemoveCopPrefix = {0x56,0x8B,0xF1,0x8B,0x46,0x54,0x2B,0x46,0x50};

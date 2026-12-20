@@ -21,4 +21,16 @@ inline constexpr std::uintptr_t Deploy = 0x00899910;
 inline constexpr std::uintptr_t Ground = 0x0088FDC0;
 inline constexpr std::array<unsigned char, 6> GroundPrefix{0xA1, 0x68, 0x9F, 0x33, 1, 0x83};
 inline constexpr std::uintptr_t Orientation = 0x007B6400;
+
+// DamageRacer and DamageBoss expose the same ISpikeable::GetSpikeState.
+inline constexpr std::uintptr_t SpikeableKey = 0x00409D90;
+inline constexpr std::uintptr_t GetSpikeState = 0x006FA860;
+inline constexpr std::uintptr_t SetDriveAim = 0x004027B0;
+inline constexpr std::uintptr_t SetDesiredSpeed = 0x00441FF0;
+inline constexpr std::size_t DriveAimSlot = 0x48;
+inline constexpr std::size_t DesiredSpeedSlot = 0x40;
+inline constexpr std::size_t DesiredSpeed = 0x50;
+inline constexpr std::array<unsigned char, 9> SpikeStatePrefix{0x56,0x8B,0xF1,0x8B,0x8E,0x60,0xFF,0xFF,0xFF};
+inline constexpr std::array<unsigned char, 12> AimPrefix{0x83,0xEC,0x0C,0x8B,0x44,0x24,0x10,0xF3,0x0F,0x7E,0x00,0x56};
+inline constexpr std::array<unsigned char, 11> SpeedPrefix{0xF3,0x0F,0x10,0x44,0x24,0x04,0xF3,0x0F,0x11,0x41,0x50};
 }
