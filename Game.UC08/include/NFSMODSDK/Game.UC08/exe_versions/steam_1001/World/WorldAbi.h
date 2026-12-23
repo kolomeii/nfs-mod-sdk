@@ -89,6 +89,25 @@ inline constexpr std::array<unsigned char, 7> KeepVehicleBootstrapPrefix = {
 inline constexpr std::uintptr_t HashString = 0x005F5050;
 inline constexpr std::array<unsigned char, 6> HashStringBootstrapPrefix = {
     0x8B, 0x54, 0x24, 0x04, 0x85, 0xD2};
+// Encounter automatic placement only. The position argument belongs to the live WRoadNav.
+inline constexpr std::size_t PendingVehicle = 0x60;
+inline constexpr std::size_t PendingRemoval = 0x84;
+inline constexpr std::size_t PlaceSlot = 0x94;
+inline constexpr std::uintptr_t Place = 0x006E04A0;
+inline constexpr std::array<unsigned char, 8> PlacePrefix = {0x55,0x8B,0xEC,0x83,0xE4,0xF0,0x6A,0xFF};
+inline constexpr std::uintptr_t AutoPlaceCall = 0x0044E551;
+inline constexpr std::array<unsigned char, 4> AutoPlaceDecision = {0xFF,0xD0,0x84,0xC0};
+inline constexpr std::uintptr_t AutoPlaceReturn = AutoPlaceCall + 2;
+inline constexpr std::uintptr_t AutoPlacePosition = 0x0044E53B;
+inline constexpr std::array<unsigned char, 8> PushPosition = {0x8D,0x94,0x24,0x70,0x01,0x00,0x00,0x52};
+inline constexpr std::uintptr_t AutoPlaceNav = 0x0044E4DD;
+inline constexpr std::array<unsigned char, 12> AdvanceNav = {
+    0x8D,0x8C,0x24,0xE0,0x00,0x00,0x00,0xE8,0xC7,0x22,0x45,0x00};
+inline constexpr std::uintptr_t AdvanceRoad = 0x008A07B0;
+inline constexpr std::array<unsigned char, 8> AdvancePrefix = {0x83,0xEC,0x08,0x56,0x8B,0xF1,0x80,0x7E};
+inline constexpr std::size_t NavValid = 0x58;
+inline constexpr std::size_t NavPosition = 0x98;
+inline constexpr std::size_t NavHeading = 0xBC;
 inline constexpr std::uintptr_t SpawnRequestConstructor = 0x0043EAB0;
 inline constexpr std::uintptr_t ConstructSpawnRequestCall = 0x004527A5;
 inline constexpr std::uintptr_t HashSpawnRequestNameCall = 0x0043EB0C;

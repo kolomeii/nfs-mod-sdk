@@ -1,6 +1,8 @@
 #pragma once
 
+#include <NFSMODSDK/Core/Vector3.h>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace NFSMODSDK::UC08::exe_versions::steam_1001::equipment
@@ -29,7 +31,16 @@ inline constexpr std::uintptr_t SetDriveAim = 0x004027B0;
 inline constexpr std::uintptr_t SetDesiredSpeed = 0x00441FF0;
 inline constexpr std::size_t DriveAimSlot = 0x48;
 inline constexpr std::size_t DesiredSpeedSlot = 0x40;
-inline constexpr std::size_t DesiredSpeed = 0x50;
+// Borrowed prefix of the IVehicleAI interface used by 00441FF0 and 004027B0.
+struct VehicleAI
+{
+    std::uint32_t vtable;
+    std::byte unknown[0x4C];
+    float desiredSpeed;
+    Vector3 driveAim;
+};
+static_assert(offsetof(VehicleAI, desiredSpeed) == 0x50);
+static_assert(offsetof(VehicleAI, driveAim) == 0x54);
 inline constexpr std::array<unsigned char, 9> SpikeStatePrefix{0x56,0x8B,0xF1,0x8B,0x8E,0x60,0xFF,0xFF,0xFF};
 inline constexpr std::array<unsigned char, 12> AimPrefix{0x83,0xEC,0x0C,0x8B,0x44,0x24,0x10,0xF3,0x0F,0x7E,0x00,0x56};
 inline constexpr std::array<unsigned char, 11> SpeedPrefix{0xF3,0x0F,0x10,0x44,0x24,0x04,0xF3,0x0F,0x11,0x41,0x50};

@@ -37,6 +37,7 @@ const NativeFunction<bool(__thiscall*)(const IVehicle*, unsigned)> GetVehicleLig
 const NativeFunction<void(__thiscall*)(IVehicle*, unsigned)> EnableVehicleLights{va::EnableLights};
 const NativeFunction<void(__thiscall*)(IVehicle*, unsigned)> DisableVehicleLights{va::DisableLights};
 using GetSimableOwnerHandle = unsigned(__thiscall*)(const ISimable*);
+using GetVehicleSpeed = float(__thiscall*)(const IVehicle*);
 using GetVehiclePosition = const Vector3*(__thiscall*)(const IVehicle*);
 using GetBodyVector = const Vector3*(__thiscall*)(const void*);
 using GetVehicleAI = void*(__thiscall*)(const IVehicle*);
@@ -199,6 +200,16 @@ bool IVehicle::GetPosition(Vector3& position) const
     }
     position = *source;
     return std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
+}
+
+bool IVehicle::GetSpeed(float& speed) const
+{
+    const auto getSpeed = GetLiveVirtualMethod<GetVehicleSpeed>(this, police_pursuit::layout::VehicleSpeed);
+    if (!getSpeed) return false;
+    const float value = getSpeed(this);
+    if (!std::isfinite(value)) return false;
+    speed = value;
+    return true;
 }
 
 bool IVehicle::GetMotion(Vector3& forward, Vector3& velocity) const
