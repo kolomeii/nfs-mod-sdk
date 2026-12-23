@@ -28,6 +28,10 @@ inline constexpr std::size_t DialogResultSlot = 0x44;
 inline constexpr std::size_t SellSlot = 0xB8;
 inline constexpr std::uintptr_t InitializeMyCars = 0x005BBC70;
 inline constexpr std::uintptr_t GarageDialogResult = 0x005BBEF0;
+// FEMyCars::Select (DC, career garage), after confirmation of the selected handle.
+inline constexpr std::uintptr_t DriveCarCall = 0x005B5C78;
+inline constexpr std::uintptr_t SetActiveCar = 0x005195A0;
+inline constexpr std::array<unsigned char, 6> SetActiveCarPrefix = {0x80,0x79,0x49,0x00,0x74,0x0E};
 inline constexpr std::uintptr_t SellGarage = 0x00575EE0;
 inline constexpr std::uintptr_t BuildGarageCall = 0x005BBCCC;
 inline constexpr std::uintptr_t BuildGarage = 0x005B6120;

@@ -12,6 +12,8 @@ inline constexpr std::uintptr_t ReplaceTreeLevel = 0x0056F6C0;
 inline constexpr std::uintptr_t Select = 0x005BE800;
 inline constexpr std::uintptr_t Focus = 0x005AAB50;
 inline constexpr std::uintptr_t UpdateUpgradeInfo = 0x005A10D0;
+// cdecl(method path, output, receiver path, argument count, ...). Both paths start at _level0.
+inline constexpr std::uintptr_t InvokeAptMethod = 0x009E7CE0;
 inline constexpr std::uintptr_t AptGetLevel = 0x009E6630;
 inline constexpr std::uintptr_t AptInternName = 0x0082EC90;
 inline constexpr std::uintptr_t AptReleaseName = 0x0082ECB0;
@@ -41,6 +43,7 @@ inline constexpr std::array<unsigned char, 8> ReplaceTreeLevelPrefix = {0x6A,0xF
 inline constexpr std::array<unsigned char, 8> SelectPrefix = {0x6A,0xFF,0x68,0x38,0xF7,0xB9,0x00,0x64};
 inline constexpr std::array<unsigned char, 8> FocusPrefix = {0x83,0xEC,0x08,0x55,0x56,0x8B,0xF1,0x8B};
 inline constexpr std::array<unsigned char, 8> UpdateUpgradeInfoPrefix = {0x81,0xEC,0x98,0x01,0x00,0x00,0xA1,0x88};
+inline constexpr std::array<unsigned char, 14> InvokeAptMethodPrefix = {0x55,0x8B,0xEC,0x51,0x68,0x24,0x1F,0xC9,0x00,0xB9,0xC0,0xD4,0x35,0x01};
 inline constexpr std::array<unsigned char, 8> AptGetLevelPrefix = {0x55,0x8B,0xEC,0x83,0xEC,0x10,0x68,0x24};
 inline constexpr std::array<unsigned char, 8> AptInternNamePrefix = {0x8B,0x44,0x24,0x04,0x56,0x50,0x8B,0xF1};
 inline constexpr std::array<unsigned char, 8> AptReleaseNamePrefix = {0x8B,0x01,0x50,0xE8,0x88,0x2A,0x1B,0x00};
