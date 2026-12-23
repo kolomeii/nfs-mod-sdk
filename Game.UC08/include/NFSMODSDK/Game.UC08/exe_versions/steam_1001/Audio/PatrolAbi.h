@@ -12,6 +12,34 @@ inline constexpr std::uintptr_t CarCount = 0x00D27794;
 inline constexpr std::uintptr_t Handles = 0x00D4407C;
 inline constexpr std::uintptr_t HandleCount = 0x00D44084;
 inline constexpr std::array<unsigned char, 7> UpdatePrefix = {0x6A,0xFF,0x68,0xEB,0x5E,0xB9,0x00};
+// SFXOBJ_Siren::UpdateParameters. FX_Siren sends two Q15 levels to
+// AEMS voice controls 8 and 5. The packet starts after the event pointer.
+inline constexpr std::uintptr_t SirenVtable = 0x00BE12A8;
+inline constexpr unsigned MixSlot = 0x28;
+inline constexpr std::uintptr_t MixSiren = 0x0047E720;
+inline constexpr std::array<unsigned char, 12> MixPrefix = {
+    0x83,0xEC,0x14,0x53,0x57,0x8B,0xF9,0x33,0xDB,0x39,0x5F,0x34};
+inline constexpr std::uintptr_t ReadSirenCar = 0x0047E808;
+inline constexpr std::array<unsigned char, 9> ReadSirenCarCode = {
+    0x8B,0x47,0x30,0x8B,0x48,0x18,0x8B,0x71,0x34};
+inline constexpr unsigned SirenController = 0x30;
+inline constexpr unsigned ControllerState = 0x18;
+inline constexpr unsigned StateCar = 0x34;
+inline constexpr unsigned SirenEvent = 0x34;
+inline constexpr unsigned FirstLevel = 1;
+inline constexpr unsigned SecondLevel = 2;
+inline constexpr unsigned MaxLevel = 0x7FFF;
+inline constexpr std::uintptr_t WriteSirenLevels = 0x0047E93E;
+inline constexpr std::array<unsigned char, 32> WriteSirenLevelsCode = {
+    0x89,0x56,0x08,0x8B,0x77,0x34,0x8B,0xD5,0x7D,0x04,0x33,0xD2,0xEB,0x0D,0x81,0xFD,
+    0xFF,0x7F,0x00,0x00,0x7E,0x05,0xBA,0xFF,0x7F,0x00,0x00,0x85,0xDB,0x89,0x56,0x0C};
+inline constexpr std::uintptr_t ReadSirenEvent = 0x0047EA79;
+inline constexpr std::array<unsigned char, 13> ReadSirenEventCode = {
+    0x8B,0x7F,0x34,0x8B,0x0F,0x85,0xC9,0x74,0x09,0x83,0xC7,0x04,0x57};
+inline constexpr std::uintptr_t SubmitSirenCall = 0x0047EA86;
+inline constexpr std::uintptr_t Submit = 0x009A64F0;
+inline constexpr std::array<unsigned char, 7> SubmitPrefix = {0xA1,0x7C,0x7C,0x35,0x01,0x56,0x6A};
+
 // SoundAI primary selection, participant selection and pursuit context.
 inline constexpr std::uintptr_t IsPlayerPursuit = 0x00417E10;
 // SoundAI service. UpdateParticipants rebuilds bit 11 at SoundAI+4C.

@@ -33,8 +33,24 @@ inline constexpr std::size_t EngageSlot = 0x16C;
 inline constexpr std::uintptr_t IsFederal = 0x007C9EA0;
 inline constexpr std::uintptr_t Engage = 0x007D9CF0;
 inline constexpr std::uintptr_t EngageDescriptor = 0x00D552C0;
+inline constexpr std::uintptr_t BackupArrives = 0x007D9C50;
+inline constexpr std::uintptr_t BackupArrivesDescriptor = 0x00D550C8;
+inline constexpr std::uintptr_t BackupArrivesSubmit = 0x007D9C87;
+inline constexpr std::array<unsigned char, 9> BackupArrivesPrefix = {0x83,0xEC,0x0C,0x56,0x8B,0xF1,0x8B,0x46,0x0C};
 inline constexpr std::uintptr_t SubmitSpeech = 0x007D2410;
+inline constexpr std::uintptr_t CheckSpeech = 0x007CCF20;
+inline constexpr std::array<unsigned char, 7> CheckPrefix = {0x6A,0xFF,0x68,0x28,0x4F,0xBB,0x00};
+inline constexpr std::array<std::uintptr_t, 6> CheckCalls = {
+    0x007CD610, 0x007D2A03, 0x007D2B30, 0x007D2BAA, 0x007D528E, 0x007D550D};
 // CopVoiceActor::CallForRB and DispatchVoiceActor::DispRBReply, 7DACBE / 7D8CFF.
+// CopVoice 7D9B30, multiple-suspect branch takes just the speaker's bank.
+inline constexpr std::uintptr_t MultipleSuspectsRequest = 0x00D55670;
+inline constexpr std::uintptr_t MultipleSuspectsData = 0x01283514;
+// CopVoiceActor 7DA029 / 7DA5FC submit the speaker bank and report variant.
+inline constexpr std::uintptr_t ArrestRequest = 0x00D550B0;
+inline constexpr std::uintptr_t ArrestData = 0x01284310;
+inline constexpr std::uintptr_t FocusChangeRequest = 0x00D55030;
+inline constexpr std::uintptr_t FocusChangeData = 0x0128326C;
 inline constexpr std::uintptr_t RoadblockRequest = 0x00D556D0;
 inline constexpr std::uintptr_t RoadblockRequestData = 0x012837A4;
 inline constexpr std::uintptr_t RoadblockReply = 0x00D556E0;
