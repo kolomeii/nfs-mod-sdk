@@ -1,6 +1,6 @@
 #include <NFSMODSDK/Game.UC08/Input/GameDevice.h>
 #include <NFSMODSDK/Game.UC08/Frontend/FEControllerOptionsScreenPC.h>
-#include <NFSMODSDK/Game.UC08/NativeFunction.h>
+#include <NFSMODSDK/Game.UC08/Input/InputDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
 
 namespace NFSMODSDK::UC08
@@ -8,22 +8,26 @@ namespace NFSMODSDK::UC08
 namespace
 {
 namespace ia = input::address;
+#ifdef NFSMODSDK_HAS_UC08_STEAM_INPUT
+namespace si = NFSMODSDK::UC08::exe_versions::steam_1001::input;
+#else
+namespace si = ia;
+#endif
 namespace il = input::layout;
-const NativeFunction<void*(__cdecl*)()> GetInputManager{ia::GetManager};
-const NativeFunction<void(__thiscall*)(GameDevice*)> InitializeDevice{ia::InitializeDevice};
-const NativeFunction<void(__thiscall*)(GameDevice*)> UpdateDevice{ia::UpdateDevice};
-const NativeFunction<bool(__thiscall*)(void*)> IsDeviceSuppressed{ia::DeviceSuppressed};
-const NativeFunction<unsigned(__thiscall*)(GameDevice*, unsigned, int)> NativeGetControlCount{ia::GetControlCount};
-const NativeFunction<InputBinding*(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeGetBinding{ia::GetBinding};
-const NativeFunction<void(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeBeginRebind{ia::BeginRebind};
-const NativeFunction<void(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeClearBinding{ia::ClearBinding};
-const NativeFunction<void(__thiscall*)(GameDevice*, const void*, const InputBinding*)> NativeAssignBinding{ia::AssignBinding};
-const NativeFunction<void(__thiscall*)(GameDevice*)> KeyboardDefaults{ia::KeyboardDefaults};
-const NativeFunction<void(__thiscall*)(PCControllerSettings*)> StoreSettings{ia::StoreSettings};
-const NativeFunction<unsigned(__cdecl*)(const char*)> HashChannelName{ia::HashChannelName};
-const NativeFunction<void(__thiscall*)(FE::FEControllerOptionsScreenPC*)> NativeBackupBindings{ia::BackupBindings};
-const NativeFunction<std::uintptr_t(__thiscall*)(FE::FEControllerOptionsScreenPC*, unsigned)> DestroyOptions{
-    ia::DestroyOptions};
+const input::InputFunction<void*(__cdecl*)()> GetInputManager{ia::GetManager, si::GetManager};
+const input::InputFunction<void(__thiscall*)(GameDevice*)> InitializeDevice{ia::InitializeDevice, si::InitializeDevice};
+const input::InputFunction<void(__thiscall*)(GameDevice*)> UpdateDevice{ia::UpdateDevice, si::UpdateDevice};
+const input::InputFunction<bool(__thiscall*)(void*)> IsDeviceSuppressed{ia::DeviceSuppressed, si::DeviceSuppressed};
+const input::InputFunction<unsigned(__thiscall*)(GameDevice*, unsigned, int)> NativeGetControlCount{ia::GetControlCount, si::GetControlCount};
+const input::InputFunction<InputBinding*(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeGetBinding{ia::GetBinding, si::GetBinding};
+const input::InputFunction<void(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeBeginRebind{ia::BeginRebind, si::BeginRebind};
+const input::InputFunction<void(__thiscall*)(GameDevice*, unsigned, unsigned, bool, int)> NativeClearBinding{ia::ClearBinding, si::ClearBinding};
+const input::InputFunction<void(__thiscall*)(GameDevice*, const void*, const InputBinding*)> NativeAssignBinding{ia::AssignBinding, si::AssignBinding};
+const input::InputFunction<void(__thiscall*)(GameDevice*)> KeyboardDefaults{ia::KeyboardDefaults, si::KeyboardDefaults};
+const input::InputFunction<void(__thiscall*)(PCControllerSettings*)> StoreSettings{ia::StoreSettings, si::StoreSettings};
+const input::InputFunction<unsigned(__cdecl*)(const char*)> HashChannelName{ia::HashChannelName, si::HashChannelName};
+const input::InputFunction<void(__thiscall*)(FE::FEControllerOptionsScreenPC*)> NativeBackupBindings{ia::BackupBindings, si::BackupBindings};
+const input::InputFunction<std::uintptr_t(__thiscall*)(FE::FEControllerOptionsScreenPC*, unsigned)> DestroyOptions{ia::DestroyOptions, si::DestroyOptions};
 }
 
 GameDevice* GameDevice::Get(int port)
@@ -46,7 +50,7 @@ void GameDevice::Update()
 bool GameDevice::IsSuppressed() const
 {
     return *Field<unsigned>(this, il::DeviceSuppressed) != 0 ||
-           IsDeviceSuppressed(reinterpret_cast<void*>(Rebase(ia::DeviceSuppressionOwner)));
+           IsDeviceSuppressed(reinterpret_cast<void*>(Rebase(input::SelectInputAddress(ia::DeviceSuppressionOwner, si::DeviceSuppressionOwner))));
 }
 bool GameDevice::IsCapturing() const
 {
@@ -117,7 +121,7 @@ void PCControllerSettings::Store()
 }
 FE::FEControllerOptionsScreenPC* FE::FEControllerOptionsScreenPC::GetInstance()
 {
-    return ReadPreferred<FEControllerOptionsScreenPC*>(ia::OptionsSingleton);
+    return ReadPreferred<FEControllerOptionsScreenPC*>(input::SelectInputAddress(ia::OptionsSingleton, si::OptionsSingleton));
 }
 unsigned FE::FEControllerOptionsScreenPC::GetDeviceType() const
 {

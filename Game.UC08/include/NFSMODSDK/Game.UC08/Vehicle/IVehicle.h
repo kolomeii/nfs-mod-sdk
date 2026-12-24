@@ -22,6 +22,8 @@ public:
     void SetEmergencyLights(bool enabled);
     // Copies the current position in physics/world coordinates.
     bool GetPosition(Vector3& position) const;
+    // Current vehicle speed in metres per second.
+    bool GetSpeed(float& speed) const;
     bool GetMotion(Vector3& forward, Vector3& velocity) const;
     ISimable* GetSimable() const;
     bool HasPursuit() const;

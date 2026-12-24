@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <NFSMODSDK/Core/Diagnostics.h>
@@ -11,18 +12,18 @@ namespace
 {
 bool IsDatabaseReady()
 {
-    const auto* database = ReadPreferred<void*>(address::DatabaseSingleton);
+    const auto& contract = GetExecutableBindings();
+    const auto* database = ReadPreferred<void*>(contract.databaseSingleton);
     return database && ReadMemory<void*>(Field<void*>(database, layout::DatabaseConnection)) &&
-           MatchesBytes(address::ReadDatabaseInt, address::ReadDatabaseIntPrefix) &&
-           MatchesBytes(address::WriteDatabaseInt, address::WriteDatabaseIntPrefix);
+           VerifyProfileDatabase(contract);
 }
 } // namespace
 
 unsigned Database::UserProfile::GetActiveCar()
 {
-    return IsDatabaseReady() ? functions::ReadDatabaseInt(profile::UserDataTable, profile::KeyColumn,
-                                                         profile::ValueColumn, profile::ActiveCarKey)
-                             : CarRecord::InvalidHandle;
+    if (!IsDatabaseReady()) return CarRecord::InvalidHandle;
+    const auto read = BoundFunction(functions::ReadDatabaseInt, GetExecutableBindings().readInt);
+    return read(profile::UserDataTable, profile::KeyColumn, profile::ValueColumn, profile::ActiveCarKey);
 }
 
 unsigned Database::UserProfile::RepairActiveCar(unsigned preferredHandle)
@@ -62,10 +63,9 @@ unsigned Database::UserProfile::RepairActiveCar(unsigned preferredHandle)
         {
             return active;
         }
-        functions::WriteDatabaseInt(profile::UserDataTable, profile::KeyColumn, profile::ValueColumn,
-                                     profile::ActiveCarKey, replacement);
-        if (functions::ReadDatabaseInt(profile::UserDataTable, profile::KeyColumn, profile::ValueColumn,
-                                       profile::ActiveCarKey) == replacement)
+        const auto write = BoundFunction(functions::WriteDatabaseInt, GetExecutableBindings().writeInt);
+        write(profile::UserDataTable, profile::KeyColumn, profile::ValueColumn, profile::ActiveCarKey, replacement);
+        if (GetActiveCar() == replacement)
         {
             NFSMODSDK::LogMessage(NFSMODSDK::LogLevel::Always, "Career active car restored: %08X -> %08X.", active, replacement);
             return replacement;
@@ -77,17 +77,17 @@ unsigned Database::UserProfile::RepairActiveCar(unsigned preferredHandle)
 
 void EA::Memcard::MemcardSaveGame::Load()
 {
-    functions::LoadMemcard(this);
+    BoundFunction(functions::LoadMemcard, GetExecutableBindings().memcardLoad)(this);
 }
 
 void EA::Memcard::MemcardSaveGame::ResetData()
 {
-    functions::ResetMemcard(this);
+    BoundFunction(functions::ResetMemcard, GetExecutableBindings().memcardDefaults)(this);
 }
 
 bool EA::Memcard::MemcardSaveGame::CanResetData() const
 {
-    const auto* manager = ReadPreferred<void*>(address::MemcardManagerSingleton);
+    const auto* manager = ReadPreferred<void*>(GetExecutableBindings().memcardManager);
     return manager && !ReadMemory<bool>(Field<bool>(manager, layout::MemcardSuppressDefaults), true);
 }
 
@@ -103,7 +103,13 @@ bool EA::Memcard::MemcardSaveGame::ShouldLoad() const
 
 bool EA::Memcard::MemcardSaveGame::IsLoadSuccessful() const
 {
-    return ReadMemory<bool>(Field<bool>(this, layout::MemcardLoadComplete)) &&
-           !ReadPreferred<bool>(address::MemcardLoadFailed);
+    if (!ReadMemory<bool>(Field<bool>(this, layout::MemcardLoadComplete))) return false;
+    const auto& contract = GetExecutableBindings();
+    if (contract.hasLoadError)
+    {
+        if (!VerifyProfileLoadStatus(contract)) return false;
+        return !NativeFunction<unsigned(__cdecl*)()>{contract.hasLoadError}();
+    }
+    return !ReadPreferred<bool>(contract.loadFailureFlag);
 }
 } // namespace NFSMODSDK::UC08

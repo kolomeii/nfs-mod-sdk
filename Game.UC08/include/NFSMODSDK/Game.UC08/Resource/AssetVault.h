@@ -3,6 +3,7 @@
 #include <NFSMODSDK/Game.UC08/Resource/AssetLoadingAbi.h>
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 
 namespace NFSMODSDK::UC08::asset_vault
 {
@@ -18,7 +19,7 @@ class Vault;
                                        std::uint32_t flags = asset_loading::StockVaultReadFlags)
 {
     using Method = void*(__cdecl*)(const char*, std::uint32_t*, std::uint32_t);
-    return NativeFunction<Method>{asset_loading::address::ReadWholeFile}(path, outSize, flags);
+    return NativeFunction<Method>{GetExecutableBindings().carsVault.readFile}(path, outSize, flags);
 }
 
 // Only for the original ReadWholeFile result, when no retained BIN data points into it.
@@ -26,7 +27,7 @@ class Vault;
 inline void FreeFileBuffer(void* buffer)
 {
     using Method = void(__cdecl*)(void*);
-    NativeFunction<Method>{asset_loading::address::FreeFileBuffer}(buffer);
+    NativeFunction<Method>{GetExecutableBindings().carsVault.freeBuffer}(buffer);
 }
 
 // Preconditions: validate VPAK directory, internalName existence, BIN/VLT offsets and sizes;
@@ -39,7 +40,7 @@ inline void FreeFileBuffer(void* buffer)
                                     std::uint32_t allocationFlags, std::uint32_t allocatorContext, bool copyBin)
 {
     using Method = Vault*(__cdecl*)(void*, const char*, void**, std::uint32_t, std::uint32_t, bool);
-    return NativeFunction<Method>{asset_loading::address::MountVpak}(
+    return NativeFunction<Method>{GetExecutableBindings().carsVault.mountVpak}(
         validatedBuffer, internalName, outBinData, allocationFlags, allocatorContext, copyBin);
 }
 
@@ -54,7 +55,7 @@ inline void FreeFileBuffer(void* buffer)
 // True after the boot stage LoadCarsVaultsStage mounted GLOBAL\cars_vault.BIN.
 [[nodiscard]] inline bool IsCarsVaultMounted()
 {
-    return ReadPreferred<Vault*>(asset_loading::address::CarsVault) != nullptr;
+    return ReadPreferred<Vault*>(GetExecutableBindings().carsVault.vault) != nullptr;
 }
 
 // Stock LoadCarsVault sequence (6AC850) for another validated VPAK file: read with the
@@ -71,7 +72,7 @@ inline void FreeFileBuffer(void* buffer)
         return nullptr;
     }
     auto* vault = MountVpak(buffer, groupName, outBinData, asset_loading::StockVaultMountFlags,
-                            ReadPreferred<std::uint32_t>(asset_loading::address::CarsVaultAllocatorContext), true);
+                            ReadPreferred<std::uint32_t>(GetExecutableBindings().carsVault.allocatorContext), true);
     FreeFileBuffer(buffer);
     return vault;
 }

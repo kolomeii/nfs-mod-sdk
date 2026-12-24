@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
@@ -8,24 +9,30 @@ namespace NFSMODSDK::UC08
 
 void FE::FECars::SetHeat(float heat)
 {
-    functions::SetCarHeat(this, heat);
+    BoundFunction(functions::SetCarHeat, GetExecutableBindings().setCarHeat)(this, heat);
 }
 
 void FE::FECars::HideHeatMeter()
 {
-    auto* manager = ReadMemory<void*>(reinterpret_cast<const void*>(Rebase(address::FEManagerSingleton)));
+    SetStatsVisibility(car_ui::HideHeatMeter);
+}
+
+void FE::FECars::SetStatsVisibility(const char* method)
+{
+    const auto& bindings = GetExecutableBindings();
+    auto* manager = ReadMemory<void*>(reinterpret_cast<const void*>(Rebase(bindings.feManagerSingleton)));
     if (manager)
     {
-        if (auto* screen = functions::FindScreen(manager, car_ui::StatsScreen))
+        if (auto* screen = BoundFunction(functions::FindScreen, bindings.findScreen)(manager, car_ui::StatsScreen))
         {
-            functions::InvokeScreenMethod(screen, car_ui::HideHeatMeter, nullptr, 0);
+            BoundFunction(functions::InvokeScreenMethod, bindings.invokeScreenMethod)(screen, method, nullptr, 0);
         }
     }
 }
 
 void* FETreeDataNode::GetNativeVtable()
 {
-    return reinterpret_cast<void*>(Rebase(address::TreeNodeVtable));
+    return reinterpret_cast<void*>(Rebase(GetExecutableBindings().treeNodeVtable));
 }
 
 unsigned FE::FEPauseStateManager::GetTreeId() const

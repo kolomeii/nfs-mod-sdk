@@ -8,6 +8,7 @@
 #include <NFSMODSDK/Game.UC08/Pursuit/PolicePursuitAbi.h>
 #include <NFSMODSDK/Game.UC08/Vehicle/VehicleAbi.h>
 #include <NFSMODSDK/Game.UC08/World/WorldAbi.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 
 #include <algorithm>
 #include <cmath>
@@ -36,6 +37,7 @@ const NativeFunction<bool(__thiscall*)(const IVehicle*, unsigned)> GetVehicleLig
 const NativeFunction<void(__thiscall*)(IVehicle*, unsigned)> EnableVehicleLights{va::EnableLights};
 const NativeFunction<void(__thiscall*)(IVehicle*, unsigned)> DisableVehicleLights{va::DisableLights};
 using GetSimableOwnerHandle = unsigned(__thiscall*)(const ISimable*);
+using GetVehicleSpeed = float(__thiscall*)(const IVehicle*);
 using GetVehiclePosition = const Vector3*(__thiscall*)(const IVehicle*);
 using GetBodyVector = const Vector3*(__thiscall*)(const void*);
 using GetVehicleAI = void*(__thiscall*)(const IVehicle*);
@@ -57,22 +59,23 @@ std::uintptr_t GetMethod(const void* object, std::size_t slot)
 
 bool IVehicle::IsSupported() const
 {
-    return ReadLiveMemory<std::uintptr_t>(this) == Rebase(va::PVehicleVtable);
+    return ReadLiveMemory<std::uintptr_t>(this) == Rebase(GetExecutableBindings().playerVehicle.vehicleVtable);
 }
 
 bool IVehicle::IsDestroyed() const
 {
-    return IsSupported() && VehicleDestroyed(this);
+    return IsSupported() && BoundFunction(VehicleDestroyed, GetExecutableBindings().playerVehicle.destroyed)(this);
 }
 
 void IVehicle::Disable()
 {
     auto* damage = IsSupported() ? ReadLiveMemory<void*>(Field<void>(this, vl::VehicleDamage)) : nullptr;
-    if (GetMethod(damage, vl::DisableDamageSlot) == Rebase(va::DisableDamage))
+    const auto disable = GetExecutableBindings().playerVehicle.disableDamage;
+    if (disable && GetMethod(damage, vl::DisableDamageSlot) == Rebase(disable))
     {
         // IDamageable secondary this. The native operation sets terminal damage
         // and queues EVehicleDestroyed; the ordinary game task observes it.
-        DisableDamage(damage);
+        BoundFunction(DisableDamage, disable)(damage);
     }
 }
 
@@ -80,45 +83,42 @@ unsigned IVehicle::GetVehicleKey() const
 {
     // The native model-key method handles the named/runtime collection branch.
     // The adjacent raw collection-key getter can return an instance-specific key.
-    return VehicleKey(this);
+    return BoundFunction(VehicleKey, GetExecutableBindings().vehicleIdentity.modelKey)(this);
 }
 
 const char* IVehicle::GetVehicleName() const
 {
-    return VehicleName(this);
+    return BoundFunction(VehicleName, GetExecutableBindings().vehicleIdentity.name)(this);
 }
 
 bool IVehicle::AreEmergencyLightsOn() const
 {
-    return GetVehicleLights(this, vehicle::EmergencyLights);
+    return BoundFunction(GetVehicleLights, GetExecutableBindings().vehicleLights.get)(this, vehicle::EmergencyLights);
 }
 
 void IVehicle::SetEmergencyLights(bool enabled)
 {
-    if (enabled)
-    {
-        EnableVehicleLights(this, vehicle::EmergencyLights);
-    }
-    else
-    {
-        DisableVehicleLights(this, vehicle::EmergencyLights);
-    }
+    const auto& lights = GetExecutableBindings().vehicleLights;
+    BoundFunction(enabled ? EnableVehicleLights : DisableVehicleLights,
+                  enabled ? lights.enable : lights.disable)(this, vehicle::EmergencyLights);
 }
 
 unsigned ISimable::GetOwnerHandle() const
 {
-    const auto method = GetLiveVirtualMethod<GetSimableOwnerHandle>(this, vl::SimableOwnerHandle);
-    return reinterpret_cast<std::uintptr_t>(method) == Rebase(va::SimableOwnerHandle) ? method(this) : 0;
+    const auto& binding = GetExecutableBindings().vehicleIdentity;
+    const auto method = GetLiveVirtualMethod<GetSimableOwnerHandle>(this, binding.ownerHandleSlot);
+    return method == NativeFunction<GetSimableOwnerHandle>{binding.ownerHandle}.Get() ? method(this) : 0;
 }
 
 IVehicle* ISimable::GetVehicle()
 {
-    auto* owner = ReadLiveMemory<void*>(Field<void*>(this, vl::InterfaceOwner));
-    if (!owner)
+    const auto& binding = GetExecutableBindings().playerVehicle;
+    auto* owner = ReadLiveMemory<void*>(Field<void*>(this, binding.simableOwner));
+    if (!IsReadable(owner, sizeof(void*) * 2))
     {
         return nullptr;
     }
-    auto* vehicle = QueryVehicle(owner, Rebase(va::VehicleInterfaceKey));
+    auto* vehicle = BoundFunction(QueryVehicle, binding.queryInterface)(owner, Rebase(binding.vehicleKey));
     return vehicle && vehicle->IsSupported() ? vehicle : nullptr;
 }
 
@@ -126,8 +126,9 @@ IPlayer* IPlayer::GetLocal(int port)
 {
     // The native list owns these interfaces. Borrow only for this operation;
     // persistent player state stores identities and observes detach/destruction.
-    const auto count = ReadLivePreferred<unsigned>(va::LocalPlayerCount);
-    auto** players = ReadLivePreferred<IPlayer**>(va::LocalPlayers);
+    const auto& binding = GetExecutableBindings().playerVehicle;
+    const auto count = ReadLivePreferred<unsigned>(binding.playerCount);
+    auto** players = ReadLivePreferred<IPlayer**>(binding.players);
     if (!players || count > vl::MaxLocalPlayers)
     {
         return nullptr;
@@ -136,15 +137,15 @@ IPlayer* IPlayer::GetLocal(int port)
     {
         auto* player = ReadLiveMemory<IPlayer*>(players + i);
         const auto table = ReadLiveMemory<std::uintptr_t>(player);
-        const bool local = std::any_of(vehicle::LocalPlayerVtables.begin(), vehicle::LocalPlayerVtables.end(),
+        const bool local = std::any_of(binding.playerVtables.begin(), binding.playerVtables.end(),
                                        [table](auto candidate) { return table == Rebase(candidate); });
         // Reuse the table read above until the first native callback. Both
         // method slots are still checked; no object/table is cached across calls.
         const auto* methods = reinterpret_cast<const unsigned char*>(table);
         if (player && local &&
-            ReadLiveMemory<std::uintptr_t>(methods + vl::PlayerGetPortSlot) == Rebase(va::PlayerGetPort) &&
-            ReadLiveMemory<std::uintptr_t>(methods + vl::PlayerGetSimableSlot) == Rebase(va::PlayerGetSimable) &&
-            GetPlayerPort(player) == port)
+            ReadLiveMemory<std::uintptr_t>(methods + binding.playerPortSlot) == Rebase(binding.getPlayerPort) &&
+            ReadLiveMemory<std::uintptr_t>(methods + binding.playerSimableSlot) == Rebase(binding.getPlayerSimable) &&
+            BoundFunction(GetPlayerPort, binding.getPlayerPort)(player) == port)
         {
             return player;
         }
@@ -159,7 +160,9 @@ IPlayer* IPlayer::FromListable(void* listable)
 
 ISimable* IPlayer::GetSimable()
 {
-    return GetMethod(this, vl::PlayerGetSimableSlot) == Rebase(va::PlayerGetSimable) ? GetPlayerSimable(this) : nullptr;
+    const auto& binding = GetExecutableBindings().playerVehicle;
+    return GetMethod(this, binding.playerSimableSlot) == Rebase(binding.getPlayerSimable) ?
+               BoundFunction(GetPlayerSimable, binding.getPlayerSimable)(this) : nullptr;
 }
 
 IVehicle* IPlayer::GetVehicle()
@@ -170,7 +173,7 @@ IVehicle* IPlayer::GetVehicle()
 
 bool IVehicle::IsActive() const
 {
-    return IsSupported() && VehicleActive(this);
+    return IsSupported() && BoundFunction(VehicleActive, GetExecutableBindings().playerVehicle.active)(this);
 }
 
 void IVehicle::DeactivateAI()
@@ -187,14 +190,26 @@ void IVehicle::DeactivateAI()
 
 bool IVehicle::GetPosition(Vector3& position) const
 {
-    const auto method = GetLiveVirtualMethod<GetVehiclePosition>(this, wl::VehiclePosition);
-    const auto* source = method ? method(this) : nullptr;
-    if (!source)
+    const auto& binding = GetExecutableBindings().playerVehicle;
+    const auto method = GetLiveVirtualMethod<GetVehiclePosition>(this, binding.vehiclePositionSlot);
+    const auto* source = method && (!binding.position || method == NativeFunction<GetVehiclePosition>{binding.position}.Get()) ?
+                             method(this) : nullptr;
+    if (!IsReadable(source, sizeof(*source)))
     {
         return false;
     }
     position = *source;
     return std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
+}
+
+bool IVehicle::GetSpeed(float& speed) const
+{
+    const auto getSpeed = GetLiveVirtualMethod<GetVehicleSpeed>(this, police_pursuit::layout::VehicleSpeed);
+    if (!getSpeed) return false;
+    const float value = getSpeed(this);
+    if (!std::isfinite(value)) return false;
+    speed = value;
+    return true;
 }
 
 bool IVehicle::GetMotion(Vector3& forward, Vector3& velocity) const
@@ -234,25 +249,29 @@ bool IVehicle::HasPursuit() const
 
 ISimable* IVehicle::GetSimable() const
 {
-    const auto getSimable = GetLiveVirtualMethod<GetVehicleSimable>(this, wl::VehicleSimable);
-    return getSimable ? getSimable(this) : nullptr;
+    const auto& binding = GetExecutableBindings().playerVehicle;
+    const auto method = GetLiveVirtualMethod<GetVehicleSimable>(this, binding.vehicleSimableSlot);
+    return method && (!binding.getVehicleSimable ||
+        method == NativeFunction<GetVehicleSimable>{binding.getVehicleSimable}.Get()) ? method(this) : nullptr;
 }
 
 bool IVehicle::IsRacer() const
 {
+    const auto& binding = GetExecutableBindings();
     auto* simable = GetSimable();
     if (!simable)
     {
         return false;
     }
-    auto* owner = ReadLiveMemory<void*>(Field<void>(simable, vehicle::layout::InterfaceOwner));
-    if (!owner)
+    auto* owner = ReadLiveMemory<void*>(Field<void>(simable, binding.playerVehicle.simableOwner));
+    if (!IsReadable(owner, sizeof(void*) * 2))
     {
         return false;
     }
     // Encounter spawning and the racecar constructor install the native goal.
     // IRacer::Start is a race-event operation: it dereferences RaceManager even
     // after its null branch and must never be used to activate ambient racers.
-    return Query(owner, Rebase(wa::RacerInterfaceKey)) != nullptr;
+    return BoundFunction(Query, binding.playerVehicle.queryInterface)(
+               owner, Rebase(binding.vehicleIdentity.racerInterfaceKey)) != nullptr;
 }
 }

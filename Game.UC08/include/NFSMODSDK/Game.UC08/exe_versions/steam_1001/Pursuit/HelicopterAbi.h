@@ -1,0 +1,23 @@
+#pragma once
+#include <array>
+#include <cstdint>
+
+namespace NFSMODSDK::UC08::exe_versions::steam_1001::helicopter
+{
+// AIVehicleHelicopter::Update passes ESI (IVehicleAI) and selects LocalPlayer[0].
+inline constexpr std::uintptr_t AssignPlayerTargetSequence = 0x00433D47;
+inline constexpr std::uintptr_t AssignPlayerTargetCall = 0x00433D5C;
+inline constexpr std::uintptr_t PursuitActionVtable = 0x00BD9C0C;
+inline constexpr std::uintptr_t PatrolActionVtable = 0x00BDB2E8;
+inline constexpr std::uintptr_t ActionTarget = 0x0042F7E0;
+inline constexpr std::uintptr_t ChaseState = 0x0042F9B0;
+inline constexpr std::uintptr_t ChaseStateCall = 0x0042FB92;
+inline constexpr std::uintptr_t ChaseStatePlayerList = 0x0042FA31;
+inline constexpr std::array<unsigned char, 26> AssignPlayerTargetSignature = {
+    0x8B,0x53,0x44,0x8D,0x73,0x44,0x8B,0xF8,0x8B,0x82,0x88,0x00,0x00,0x00,0x57,
+    0x8B,0xCE,0xFF,0xD0,0x8B,0xC8,0xE8,0x6F,0x31,0xFE,0xFF};
+inline constexpr std::array<unsigned char, 9> ActionTargetSignature = {
+    0x83,0x3D,0xE4,0x99,0xDE,0x00,0x00,0x74,0x09};
+inline constexpr std::array<unsigned char, 19> ChaseStatePlayerSignature = {
+    0x8B,0x0D,0xDC,0x99,0xDE,0x00,0x8B,0x09,0xEB,0x02,0x33,0xC9,0x8B,0x11,0x8B,0x42,0x04,0xFF,0xD0};
+}
