@@ -45,3 +45,30 @@ inline constexpr std::array<unsigned char, 9> SpikeStatePrefix{0x56,0x8B,0xF1,0x
 inline constexpr std::array<unsigned char, 12> AimPrefix{0x83,0xEC,0x0C,0x8B,0x44,0x24,0x10,0xF3,0x0F,0x7E,0x00,0x56};
 inline constexpr std::array<unsigned char, 11> SpeedPrefix{0xF3,0x0F,0x10,0x44,0x24,0x04,0xF3,0x0F,0x11,0x41,0x50};
 }
+
+namespace NFSMODSDK::UC08::exe_versions::steam_1001::heavy_support
+{
+inline constexpr std::uintptr_t QueueCanSpawnReturn = 0x0043730E;
+inline constexpr std::uintptr_t Ram = 0x0041A7B0;
+inline constexpr std::uintptr_t RoadPose = 0x00424C30;
+inline constexpr std::uintptr_t PlaceCall = 0x0042C312;
+inline constexpr std::uintptr_t Place = 0x0042B980;
+inline constexpr std::uintptr_t Join = 0x00423B90;
+inline constexpr std::uintptr_t AimCall = 0x0041F9E3;
+inline constexpr std::uintptr_t ConstructWave = 0x0043AF80;
+inline constexpr std::uintptr_t ResetWave = 0x004320D0;
+inline constexpr std::uintptr_t CountSpawn = 0x004035D0;
+inline constexpr std::uintptr_t PlaceSupport = 0x00425BD0;
+inline constexpr std::uintptr_t ActivateSupport = 0x00425C50;
+inline constexpr std::uintptr_t GetSupportKey = 0x00902B00;
+inline constexpr std::uintptr_t SetSupportKey = 0x0040D490;
+inline constexpr std::uintptr_t CountPursuer = 0x00447880;
+inline constexpr std::uintptr_t InitSpawn = 0x00403430;
+inline constexpr std::uintptr_t ProcessSpawn = 0x0042C0C0;
+inline constexpr std::uintptr_t FindLoaded = 0x0089F7B0;
+inline constexpr std::uintptr_t OfficerTable = 0x00BDCC74;
+inline constexpr std::uintptr_t Flee = 0x0040D580;
+inline constexpr std::uintptr_t DeployBlock = 0x004514C0;
+inline constexpr std::uintptr_t SetSpeed = 0x006D2100;
+inline constexpr std::uintptr_t Aim = 0x00413380;
+}

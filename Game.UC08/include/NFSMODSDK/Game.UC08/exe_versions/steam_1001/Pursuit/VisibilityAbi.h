@@ -44,5 +44,6 @@ inline constexpr std::uintptr_t RigidBodyName = 0x00BD9824;
 inline constexpr std::uintptr_t QueryMinimapBodyCall = 0x005CC1BB;
 inline constexpr std::uintptr_t ReadMinimapBodyForward = 0x005CC1C9;
 inline constexpr std::size_t BodyPosition = 0x20;
+inline constexpr std::size_t BodyVelocity = 0x24;
 inline constexpr std::size_t BodyForward = 0x34;
 } // namespace NFSMODSDK::UC08::exe_versions::steam_1001::pursuit_visibility

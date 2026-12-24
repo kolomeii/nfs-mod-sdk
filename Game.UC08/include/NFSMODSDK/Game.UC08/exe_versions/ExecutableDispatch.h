@@ -6,7 +6,11 @@
 #include <NFSMODSDK/Game.UC08/Frontend/WorldMapAbi.h>
 #include <NFSMODSDK/Game.UC08/Resource/AssetLoadingAbi.h>
 #include <NFSMODSDK/Game.UC08/Race/MissionAbi.h>
+#include <NFSMODSDK/Game.UC08/Player/PlayerCopAdapterAbi.h>
 #include <NFSMODSDK/Game.UC08/Pursuit/PolicePursuitAbi.h>
+#include <NFSMODSDK/Game.UC08/Pursuit/EquipmentSupportAbi.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/steam_1001/PatrolFeedback.h>
+#include <NFSMODSDK/Game.UC08/exe_versions/steam_1001/Pursuit/EquipmentSupportAbi.h>
 #include <NFSMODSDK/Game.UC08/Pursuit/HeatAbi.h>
 #include <NFSMODSDK/Game.UC08/Pursuit/PursuitAbi.h>
 #include <NFSMODSDK/Game.UC08/Pursuit/RadarDetectorAbi.h>
@@ -65,6 +69,9 @@ inline const ExecutableBindings& GetExecutableBindings()
     namespace local = exe_versions::steam_1001::runtime;
     namespace car = exe_versions::steam_1001::vehicle;
     namespace target = exe_versions::steam_1001::pursuit_target;
+    namespace heavy = exe_versions::steam_1001::heavy_support;
+    namespace stockHeavy = exe_versions::securom_1001::heavy_support;
+    namespace gear = exe_versions::steam_1001::equipment;
     namespace pursuit_start = exe_versions::steam_1001::pursuit_controller;
     namespace selection = exe_versions::steam_1001::pursuit;
     namespace meters = exe_versions::steam_1001::pursuit_meters;
@@ -175,6 +182,12 @@ inline const ExecutableBindings& GetExecutableBindings()
          pursuit_start::SuppressionTime, pursuit_start::PoliceEnabled, pursuit_start::State, pursuit_start::CopCount,
          ExecutableBytes(pursuit_start::FindOrCreatePrefix), ExecutableBytes(pursuit_start::ClearSuppressionPrefix),
          ExecutableBytes(pursuit_start::IsOverPrefix)},
+        {heavy::RoadPose, heavy::PlaceCall, heavy::Place, heavy::Join, exe_versions::steam_1001::feedback::SetGoal,
+         gear::SpawnCop, gear::HashPreset, heavy::AimCall, heavy::Aim, heavy::Ram, heavy::QueueCanSpawnReturn, heavy::SetSpeed,
+         heavy::InitSpawn, heavy::ProcessSpawn, heavy::FindLoaded,
+         heavy::OfficerTable, heavy::Flee, heavy::DeployBlock,
+         heavy::ConstructWave, heavy::ResetWave, heavy::CountSpawn, heavy::PlaceSupport,
+         heavy::ActivateSupport, heavy::GetSupportKey, heavy::SetSupportKey, heavy::CountPursuer},
         {pursuit_start::CanSpawnPolice, pursuit_start::CopVtable + pursuit_start::CanSpawnPoliceSlot,
          pursuit_start::CanPursueAIVehicles, pursuit_start::CopVtable + pursuit_start::CanPursueAIVehiclesSlot,
          pursuit_start::PatrolAICandidatesReturn, ExecutableBytes(pursuit_start::CanSpawnPolicePrefix),
@@ -184,7 +197,7 @@ inline const ExecutableBindings& GetExecutableBindings()
         {visibility::PlayerView, visibility::TestBounds, visibility::BoundsBody, visibility::InitializeTrace,
          visibility::Trace, visibility::ResolveHit, visibility::RigidBodyKey, visibility::ViewEnabled,
          visibility::ViewCamera, visibility::CameraPosition, visibility::ProjectionAngle, visibility::TraceResultKind,
-         visibility::TraceResultObject, visibility::BodyPosition, visibility::BodyForward,
+         visibility::TraceResultObject, visibility::BodyPosition, visibility::BodyForward, visibility::BodyVelocity,
          ExecutableBytes(visibility::BoundsCode), ExecutableBytes(visibility::BoundsBodyPrefix),
          ExecutableBytes(visibility::InitializeTracePrefix), ExecutableBytes(visibility::TracePrefix),
          ExecutableBytes(visibility::ResolveHitPrefix)},
@@ -308,6 +321,14 @@ inline const ExecutableBindings& GetExecutableBindings()
          police_pursuit::address::IsPursuitOver, police_pursuit::layout::CopManagerInterface,
          police_pursuit::layout::ManagerSuppressionTime, police_pursuit::layout::ManagerPoliceEnabled,
          police_pursuit::layout::PursuitState, police_pursuit::layout::PursuitCopCount, {}, {}, {}},
+        {stockHeavy::RoadPose, stockHeavy::PlaceCall, stockHeavy::Place, stockHeavy::Join,
+         police_pursuit::address::SetAIGoal, equipment_support::air::SpawnCop, equipment_support::spikes::HashPreset,
+         stockHeavy::AimCall, stockHeavy::Aim, stockHeavy::Ram, equipment_support::air::QueueCanSpawnReturn,
+         stockHeavy::SetSpeed,
+         stockHeavy::InitSpawn, stockHeavy::ProcessSpawn, stockHeavy::FindLoaded,
+         stockHeavy::OfficerTable, stockHeavy::Flee, stockHeavy::DeployBlock,
+         stockHeavy::ConstructWave, stockHeavy::ResetWave, stockHeavy::CountSpawn, stockHeavy::PlaceSupport,
+         stockHeavy::ActivateSupport, stockHeavy::GetSupportKey, stockHeavy::SetSupportKey, stockHeavy::CountPursuer},
         {police_pursuit::address::CanSpawnPolice, police_pursuit::address::CanSpawnPoliceSlot,
          police_pursuit::address::CanPursueAIVehicles, police_pursuit::address::CanPursueAIVehiclesSlot,
          police_pursuit::address::PatrolAICandidatesReturn, {}, {}},
@@ -319,7 +340,8 @@ inline const ExecutableBindings& GetExecutableBindings()
          police_pursuit::address::Trace, police_pursuit::address::ResolveTraceVehicle, police_pursuit::address::RigidBodyKey,
          police_pursuit::layout::ViewEnabled, police_pursuit::layout::ViewCamera, police_pursuit::layout::CameraPosition,
          police_pursuit::layout::ViewProjectionAngle, police_pursuit::TraceResultKind, police_pursuit::TraceResultObject,
-         police_pursuit::layout::BodyPosition, police_pursuit::layout::BodyForward, {}, {}, {}, {}, {}},
+         police_pursuit::layout::BodyPosition, police_pursuit::layout::BodyForward,
+         player_cop_adapter::layout::BodyVelocity, {}, {}, {}, {}, {}},
         {radar_detector::address::Update, radar_detector::address::ReadFloat, radar_detector::address::ReadIntervalCall,
          radar_detector::address::ReadCooldownCall, radar_detector::address::DetectionRange, {}, {}},
         {{police_pursuit::address::VehicleLists, police_pursuit::address::OtherVehicleList},
