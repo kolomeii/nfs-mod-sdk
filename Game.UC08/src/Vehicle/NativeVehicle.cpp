@@ -4,7 +4,6 @@
 
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
-#include <NFSMODSDK/Game.UC08/Player/PlayerCopAdapterAbi.h>
 #include <NFSMODSDK/Game.UC08/Pursuit/PolicePursuitAbi.h>
 #include <NFSMODSDK/Game.UC08/Vehicle/VehicleAbi.h>
 #include <NFSMODSDK/Game.UC08/World/WorldAbi.h>
@@ -218,23 +217,29 @@ bool IVehicle::GetMotion(Vector3& forward, Vector3& velocity) const
     {
         return false;
     }
+    const auto& vehicle = GetExecutableBindings().playerVehicle;
+    const auto& motion = GetExecutableBindings().pursuitVisibility;
     auto* simable = GetSimable();
-    auto* owner = simable ? ReadLiveMemory<void*>(Field<void>(simable, vehicle::layout::InterfaceOwner)) : nullptr;
-    auto* body = owner ? Query(owner, Rebase(police_pursuit::address::RigidBodyKey)) : nullptr;
-    const auto getForward = GetLiveVirtualMethod<GetBodyVector>(body, player_cop_adapter::layout::BodyForward);
-    const auto getVelocity = GetLiveVirtualMethod<GetBodyVector>(body, player_cop_adapter::layout::BodyVelocity);
+    auto* owner = simable ? ReadLiveMemory<void*>(Field<void>(simable, vehicle.simableOwner)) : nullptr;
+    if (!IsReadable(owner, sizeof(void*) * 2) || !vehicle.queryInterface || !motion.rigidBodyKey)
+    {
+        return false;
+    }
+    auto* body = BoundFunction(Query, vehicle.queryInterface)(owner, Rebase(motion.rigidBodyKey));
+    const auto getForward = GetLiveVirtualMethod<GetBodyVector>(body, motion.bodyForward);
+    const auto getVelocity = GetLiveVirtualMethod<GetBodyVector>(body, motion.bodyVelocity);
     const auto* direction = getForward ? getForward(body) : nullptr;
     if (!direction)
     {
         return false;
     }
     forward = *direction;
-    const auto* motion = getVelocity ? getVelocity(body) : nullptr;
-    if (!motion)
+    const auto* linear = getVelocity ? getVelocity(body) : nullptr;
+    if (!linear)
     {
         return false;
     }
-    velocity = *motion;
+    velocity = *linear;
     return std::isfinite(forward.x) && std::isfinite(forward.y) && std::isfinite(forward.z) &&
            std::isfinite(velocity.x) && std::isfinite(velocity.y) && std::isfinite(velocity.z);
 }

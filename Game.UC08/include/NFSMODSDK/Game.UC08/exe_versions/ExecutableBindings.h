@@ -155,6 +155,14 @@ struct ExecutableBindings
         std::size_t copInterface, suppressionTime, policeEnabled, state, copCount;
         ExecutableSignature findPrefix, clearPrefix, isOverPrefix;
     } pursuitStart;
+    struct HeavySupport
+    {
+        std::uintptr_t roadPose, placeCall, place, join, setGoal, spawn, hashPreset;
+        std::uintptr_t aimCall, aim, ram, queueCanSpawnReturn, setSpeed;
+        std::uintptr_t initSpawn, processSpawn, findLoaded, officerTable, flee, deployBlock;
+        std::uintptr_t constructWave, resetWave, countSpawn, placeSupport, activateSupport;
+        std::uintptr_t getSupportKey, setSupportKey, countPursuer;
+    } heavySupport;
     struct PursuitDispatch
     {
         std::uintptr_t canSpawn, canSpawnSlot, canPursueAI, canPursueAISlot, patrolCandidatesReturn;
@@ -170,7 +178,7 @@ struct ExecutableBindings
     {
         std::uintptr_t playerView, testBounds, boundsBody, initializeTrace, trace, resolveHit, rigidBodyKey;
         std::size_t viewEnabled, viewCamera, cameraPosition, projectionAngle, resultKind, resultObject,
-            bodyPosition, bodyForward;
+            bodyPosition, bodyForward, bodyVelocity;
         ExecutableSignature boundsCode, boundsBodyPrefix, initializeTracePrefix, tracePrefix, resolveHitPrefix;
     } pursuitVisibility;
     struct RadarDetector
