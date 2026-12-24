@@ -90,7 +90,18 @@ inline constexpr std::uintptr_t HashString = 0x005F5050;
 inline constexpr std::array<unsigned char, 6> HashStringBootstrapPrefix = {
     0x8B, 0x54, 0x24, 0x04, 0x85, 0xD2};
 // Encounter automatic placement only. The position argument belongs to the live WRoadNav.
+inline constexpr std::uintptr_t ProcessEncounterCall = 0x0045285B;
+inline constexpr std::uintptr_t ProcessEncounter = 0x0044E1C0;
+inline constexpr std::uintptr_t ResumeEncounter = 0x0044E1FA;
+inline constexpr std::array<unsigned char, 11> ResumeEncounterCode = {
+    0x8B, 0x7E, 0x60, 0x85, 0xFF, 0x0F, 0x85, 0xD1, 0, 0, 0};
+inline constexpr std::uintptr_t EncounterResult = 0x00452860;
+inline constexpr std::array<unsigned char, 6> EncounterResultCode = {0x84, 0xC0, 0x8B, 0x36, 0x74, 0x0B};
+inline constexpr std::size_t EncounterLoader = 0x50;
+inline constexpr std::size_t PendingName = 0x50;
 inline constexpr std::size_t PendingVehicle = 0x60;
+inline constexpr std::size_t PendingHandle = 0x68;
+inline constexpr std::size_t PendingImmediate = 0x85;
 inline constexpr std::size_t PendingRemoval = 0x84;
 inline constexpr std::size_t PlaceSlot = 0x94;
 inline constexpr std::uintptr_t Place = 0x006E04A0;
