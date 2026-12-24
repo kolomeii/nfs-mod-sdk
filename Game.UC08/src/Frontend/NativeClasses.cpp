@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
@@ -13,33 +14,33 @@ void FEObject::SetColor(std::uint32_t color)
 
 std::uintptr_t FEUserProfileInitStage::Initialize()
 {
-    return functions::InitializeUserProfileStage(this);
+    return BoundFunction(functions::InitializeUserProfileStage, GetExecutableBindings().initProfile)(this);
 }
 
 Database::UserProfile* Database::UserProfile::GetInstance()
 {
-    return ReadPreferred<UserProfile*>(address::UserProfileSingleton);
+    return ReadPreferred<UserProfile*>(GetExecutableBindings().profileSingleton);
 }
 
 FEPlayerCarDB* Database::UserProfile::GetCarDB()
 {
-    return Field<FEPlayerCarDB>(this, layout::ProfileCarDB);
+    return Field<FEPlayerCarDB>(this, GetExecutableBindings().carDatabaseOffset);
 }
 
 DALManager* DALManager::GetInstance()
 {
-    return reinterpret_cast<DALManager*>(Rebase(address::DALManagerInstance));
+    return reinterpret_cast<DALManager*>(Rebase(GetExecutableBindings().dalManager));
 }
 
 std::uintptr_t DALManager::Execute(void* query, unsigned index)
 {
-    return functions::ExecuteQuery(this, query, index);
+    return BoundFunction(functions::ExecuteQuery, GetExecutableBindings().executeQuery)(this, query, index);
 }
 
 unsigned DALManager::GetInt(unsigned command, int a, int b, int c)
 {
     unsigned value = CarRecord::InvalidHandle;
-    functions::GetInt(this, command, &value, a, b, c);
+    BoundFunction(functions::GetInt, GetExecutableBindings().getDalInt)(this, command, &value, a, b, c);
     return value;
 }
 
@@ -56,7 +57,7 @@ void DALManager::RestoreActiveCar(unsigned preferredHandle)
         return;
     }
     const auto active = profile->RepairActiveCar(preferredHandle);
-    if (active == CarRecord::InvalidHandle ||
+    if (!GetExecutableBindings().hasShowroomRestore || active == CarRecord::InvalidHandle ||
         !MatchesBytes(address::GetCarSelection, address::GetCarSelectionPrefix) ||
         !MatchesBytes(address::SetSelectedCar, address::SetSelectedCarPrefix) ||
         !MatchesBytes(address::SetDALInt, address::SetDALIntPrefix))
@@ -89,22 +90,22 @@ void DALManager::RestoreActiveCar(unsigned preferredHandle)
 
 FECarsStateManager* FECarsStateManager::GetInstance()
 {
-    return ReadPreferred<FECarsStateManager*>(address::CarsSingleton);
+    return ReadPreferred<FECarsStateManager*>(GetExecutableBindings().carsSingleton);
 }
 
 std::uintptr_t FECarsStateManager::Initialize()
 {
-    return functions::InitializeCars(this);
+    return BoundFunction(functions::InitializeCars, GetExecutableBindings().carsInitialize)(this);
 }
 
 std::uintptr_t FECarsStateManager::Destroy(unsigned flags)
 {
-    return functions::DestroyCars(this, flags);
+    return BoundFunction(functions::DestroyCars, GetExecutableBindings().carsDestroy)(this, flags);
 }
 
 std::uintptr_t FECarsStateManager::Select(unsigned id, unsigned a, unsigned b)
 {
-    return functions::SelectCars(this, id, a, b);
+    return BoundFunction(functions::SelectCars, GetExecutableBindings().carsSelect)(this, id, a, b);
 }
 
 std::uintptr_t FECarLotStateManager::Initialize()
@@ -141,7 +142,7 @@ unsigned FEMyCarsStateManager::GetSelectedCarHandle() const
 
 void FEMyCarsStateManager::Sell()
 {
-    functions::SellGarage(this);
+    BoundFunction(functions::SellGarage, GetExecutableBindings().sellGarage)(this);
 }
 
 bool FEMyCarsStateManager::IsRemovalConfirmation() const
@@ -152,22 +153,22 @@ bool FEMyCarsStateManager::IsRemovalConfirmation() const
 
 std::uintptr_t FEMyCarsStateManager::OnDialogResult(unsigned result)
 {
-    return functions::GarageDialogResult(this, result);
+    return BoundFunction(functions::GarageDialogResult, GetExecutableBindings().garageDialogResult)(this, result);
 }
 
 std::uintptr_t FEMyCarsStateManager::SelectRow(unsigned index)
 {
-    return functions::SelectGarageRow(this, index);
+    return BoundFunction(functions::SelectGarageRow, GetExecutableBindings().garage.selectRow)(this, index);
 }
 
 std::uintptr_t FEMyCarsStateManager::ActivateRow(unsigned index)
 {
-    return functions::ActivateGarageRow(this, index);
+    return BoundFunction(functions::ActivateGarageRow, GetExecutableBindings().garage.activateRow)(this, index);
 }
 
 std::uintptr_t FEMyCarsStateManager::Refresh(unsigned result, unsigned visible)
 {
-    return functions::RefreshGarage(this, result, visible);
+    return BoundFunction(functions::RefreshGarage, GetExecutableBindings().garage.refresh)(this, result, visible);
 }
 
 void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, TreeLink&))
@@ -177,19 +178,23 @@ void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, Tre
     {
         return;
     }
-    auto* manager = ReadPreferred<void*>(address::FEManagerSingleton);
-    auto* screen = manager ? static_cast<FE::FEMainMenu*>(functions::FindScreen(manager, car_ui::CarsScreen)) : nullptr;
+    const auto& bindings = GetExecutableBindings();
+    const auto& garage = bindings.garage;
+    auto* manager = ReadPreferred<void*>(bindings.feManagerSingleton);
+    const auto find = BoundFunction(functions::FindScreen, bindings.findScreen);
+    auto* screen = manager ? static_cast<FE::FEMainMenu*>(find(manager, car_ui::CarsScreen)) : nullptr;
     if (!screen)
     {
         return;
     }
     TreeLink tree{&tree, &tree};
-    functions::BuildMenuTree(menu::CarsRoot, &tree);
-    functions::InvokeScreenStringMethod(screen, car_ui::ResetBreadcrumbs, nullptr, 1, "0");
+    BoundFunction(functions::BuildMenuTree, garage.buildTree)(menu::CarsRoot, &tree);
+    BoundFunction(functions::InvokeScreenStringMethod, garage.invokeString)(
+        screen, car_ui::ResetBreadcrumbs, nullptr, 1, "0");
     publish(*screen, tree);
-    functions::RefreshMenuScreen(screen);
-    functions::DestroyMenuTree(&tree);
-    functions::SetGarageControls(this, 0);
+    BoundFunction(functions::RefreshMenuScreen, garage.refreshScreen)(screen);
+    BoundFunction(functions::DestroyMenuTree, garage.destroyTree)(&tree);
+    BoundFunction(functions::SetGarageControls, garage.setControls)(this, 0);
     // Stock empty-list return, 5BC1F0..5BC210. Generic Cancel sets +25 and
     // cancels the parent Cars controller too, eventually entering free roam.
     *Field<bool>(parent, layout::CarsMenuRestored) = true;
@@ -197,7 +202,7 @@ void FEMyCarsStateManager::ReturnToCarsMenu(void (*publish)(FE::FEMainMenu&, Tre
     *Field<bool>(this, layout::FrontendCancelParent) = false;
     *Field<FECarsStateManager*>(this, layout::FrontendTransitionTarget) = parent;
     *Field<unsigned>(this, layout::FrontendTransitionState) = layout::FrontendReturnToParent;
-    functions::ProcessFrontendTransitions(this);
+    BoundFunction(functions::ProcessFrontendTransitions, garage.processTransitions)(this);
     // The transition may release this controller. Do not access it afterward.
 }
 

@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 #include <NFSMODSDK/Game.UC08/Race/MissionAbi.h>
 
@@ -14,17 +15,19 @@ Attrib::Instance::Instance(std::uintptr_t constructor, unsigned key)
 
 Attrib::Instance::~Instance()
 {
-    functions::DestroyAttrib(this);
+    BoundFunction(functions::DestroyAttrib, GetExecutableBindings().destroyAttrib)(this);
 }
 
 Attrib::Instance::Instance(const void* collection)
 {
-    functions::ConstructAttribInstance(this, collection, 0);
+    BoundFunction(functions::ConstructAttribInstance, GetExecutableBindings().mission.constructAttribInstance)(
+        this, collection, 0);
 }
 
 const void* Attrib::Instance::FindCollection(unsigned classKey, unsigned key)
 {
-    return functions::FindAttribCollection(classKey, key);
+    return BoundFunction(functions::FindAttribCollection, GetExecutableBindings().mission.findAttribCollection)(
+        classKey, key);
 }
 
 bool Attrib::Instance::Has(std::size_t bytes) const
@@ -34,7 +37,8 @@ bool Attrib::Instance::Has(std::size_t bytes) const
 
 const void* Attrib::Instance::GetAttribute(unsigned key, std::size_t bytes, unsigned index) const
 {
-    const auto* data = m_collection ? functions::GetAttribData(this, key, index) : nullptr;
+    const auto attribute = BoundFunction(functions::GetAttribData, GetExecutableBindings().attribData);
+    const auto* data = m_collection ? attribute(this, key, index) : nullptr;
     return IsReadable(data, bytes) ? data : nullptr;
 }
 
@@ -46,7 +50,8 @@ RaceType Attrib::Gen::gameplay::GetEventType() const
     return type ? static_cast<RaceType>(*type) : RaceType::None;
 }
 
-Attrib::Gen::presetride::presetride(unsigned key) : Instance(address::ConstructPresetRideAttrib, key) {}
+Attrib::Gen::presetride::presetride(unsigned key)
+    : Instance(GetExecutableBindings().presetAttrib, key) {}
 
 unsigned Attrib::Gen::presetride::GetVehicleKey() const
 {
@@ -63,7 +68,8 @@ unsigned Attrib::Gen::pvehicle::GetFrontendKey() const
                : 0;
 }
 
-Attrib::Gen::frontend::frontend(unsigned key) : Instance(address::ConstructFrontendAttrib, key) {}
+Attrib::Gen::frontend::frontend(unsigned key)
+    : Instance(GetExecutableBindings().frontendAttrib, key) {}
 
 unsigned Attrib::Gen::frontend::GetPrice() const
 {

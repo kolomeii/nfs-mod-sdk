@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace NFSMODSDK::UC08
@@ -27,6 +28,8 @@ struct NativePatch
     static NativePatch Jump(std::uintptr_t preferredJump, std::uintptr_t preferredTarget, std::uintptr_t replacement);
     bool Matches() const;
     bool Apply(bool install) const;
+    // Validate the full set and publish it during a single pause of the other game threads.
+    static bool Publish(const NativePatch* patches, std::size_t count);
 
     std::uintptr_t address;
     std::uint32_t before;

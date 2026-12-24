@@ -1,9 +1,11 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/NativeClasses.h>
 
 #include <NFSMODSDK/Core/Diagnostics.h>
 #include <NFSMODSDK/Game.UC08/Frontend/MenuIds.h>
 #include <NFSMODSDK/Game.UC08/NativeFunction.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
+
 
 namespace NFSMODSDK::UC08
 {
@@ -79,13 +81,15 @@ CarRecord* FEPlayerCarDB::FindStockRecord(unsigned vehicleKey, unsigned presetKe
 CarRecord* FEPlayerCarDB::CreateOwnedRecord(unsigned sourceHandle)
 {
     const auto* source = FindRecord(sourceHandle);
+    const auto& contract = GetExecutableBindings();
     if (!source || source->IsOwned() || (!source->IsPresetTemplate() && !source->IsStock()) ||
-        !MatchesBytes(address::CreateOwnedCarRecord, address::CreateOwnedCarRecordPrefix))
+        !VerifyOwnedCarConstructor(contract))
     {
         return nullptr;
     }
     const auto vehicleKey = source->vehicleKey;
-    auto* record = functions::CreateOwnedRecord(this, sourceHandle);
+    const auto create = BoundFunction(functions::CreateOwnedRecord, contract.createOwned);
+    auto* record = create(this, sourceHandle);
     if (!IsReadable(record, sizeof(*record)) || FindRecord(record->handle) != record || !record->IsUsable() ||
         record->vehicleKey != vehicleKey)
     {
@@ -101,16 +105,18 @@ CarRecord* FEPlayerCarDB::CreateStockRecord(unsigned vehicleKey, unsigned preset
     {
         return nullptr;
     }
-    Attrib::Gen::pvehicle vehicle(vehicleKey);
-    const auto frontendKey = vehicle.GetFrontendKey();
-    if (!frontendKey)
+    const auto& contract = GetExecutableBindings();
+    if (contract.preflightCatalog && (!presetKey || !VerifyPresetConstructor(contract))) return nullptr;
+
+    unsigned frontendKey = 0;
+    if (!contract.preflightCatalog)
     {
-        return nullptr;
-    }
-    Attrib::Gen::frontend front(frontendKey);
-    if (!front.Has(layout::FrontendDataSize))
-    {
-        return nullptr;
+        Attrib::Gen::pvehicle vehicle(vehicleKey);
+        frontendKey = vehicle.GetFrontendKey();
+        if (!frontendKey) return nullptr;
+
+        Attrib::Gen::frontend frontend(frontendKey);
+        if (!frontend.Has(layout::FrontendDataSize)) return nullptr;
     }
     if (presetKey)
     {
@@ -121,9 +127,10 @@ CarRecord* FEPlayerCarDB::CreateStockRecord(unsigned vehicleKey, unsigned preset
         }
         // Same preset constructor used by the native profile catalog at 529149h.
         // It initializes the preset reference and associated record data together.
-        auto* record = functions::CreatePresetRecord(this, presetKey);
+        const auto create = BoundFunction(functions::CreatePresetRecord, contract.createPreset);
+        auto* record = create(this, presetKey);
         if (!IsReadable(record, sizeof(*record)) || !record->IsValid() || record->IsOwned() ||
-            record->vehicleKey != vehicleKey || record->presetKey != presetKey)
+            record->vehicleKey != vehicleKey || record->presetKey != presetKey || (contract.preflightCatalog && !record->frontendKey))
         {
             // Resolve the record from the collection before publishing its handle.
             record = FindUnownedPresetRecord(vehicleKey, presetKey);
@@ -286,11 +293,12 @@ void CarRecord::SetStockVisible(bool visible)
 CarRow CarRecord::GetStockRow() const
 {
     CarRow row{};
-    row.label = functions::CarLabel(this);
-    const auto frontend = functions::CarFrontend(this);
-    const auto manufacturer = functions::FrontendManufacturer(frontend);
-    row.manufacturer = functions::ManufacturerLabel(manufacturer, 0);
-    row.unlock = functions::CarUnlock(this, frontend);
+    const auto& contract = GetExecutableBindings();
+    row.label = BoundFunction(functions::CarLabel, contract.carLabel)(this);
+    const auto frontend = BoundFunction(functions::CarFrontend, contract.carFrontend)(this);
+    const auto manufacturer = BoundFunction(functions::FrontendManufacturer, contract.manufacturer)(frontend);
+    row.manufacturer = BoundFunction(functions::ManufacturerLabel, contract.manufacturerLabel)(manufacturer, 0);
+    row.unlock = BoundFunction(functions::CarUnlock, contract.carUnlock)(this, frontend);
     Attrib::Gen::frontend front(frontendKey);
     row.price = front.GetPrice();
     row.handle = handle;
@@ -329,22 +337,22 @@ unsigned CarVector::GetCount() const
 
 void CarVector::Append(const CarRow& row)
 {
-    functions::AppendRow(this, &row);
+    BoundFunction(functions::AppendRow, GetExecutableBindings().appendRow)(this, &row);
 }
 
 std::uintptr_t DALVehicleCommands::GetStockCars::GetVtable()
 {
-    return Rebase(address::StockCarsVtable);
+    return Rebase(GetExecutableBindings().stockQuery);
 }
 
 std::uintptr_t DALVehicleCommands::GetPinkSlipCars::GetVtable()
 {
-    return Rebase(address::PinkSlipCarsVtable);
+    return Rebase(GetExecutableBindings().pinkSlipQuery);
 }
 
 std::uintptr_t DALVehicleCommands::GetCustomizableCars::GetVtable()
 {
-    return Rebase(address::CustomizableCarsVtable);
+    return Rebase(GetExecutableBindings().ownedQuery);
 }
 
 DALVehicleCommands::CarQuery::Kind DALVehicleCommands::CarQuery::GetKind() const

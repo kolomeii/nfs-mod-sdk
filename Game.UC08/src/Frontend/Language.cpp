@@ -1,3 +1,4 @@
+#include <NFSMODSDK/Game.UC08/exe_versions/ExecutableDispatch.h>
 #include <NFSMODSDK/Game.UC08/Frontend/Language.h>
 #include <NFSMODSDK/Game.UC08/Layouts.h>
 #include <NFSMODSDK/Game.UC08/NativeMemory.h>
@@ -5,12 +6,13 @@
 
 bool NFSMODSDK::UC08::EncodeMenuLabel(const wchar_t* text, char* output, std::size_t capacity)
 {
-    if (!text || !output || !capacity)
+    const auto table = GetExecutableBindings().languageTable;
+    if (!table || !text || !output || !capacity)
     {
         return false;
     }
     using namespace NFSMODSDK::UC08;
-    const auto* tablePointer = reinterpret_cast<void***>(Rebase(LanguageTable));
+    const auto* tablePointer = reinterpret_cast<void***>(Rebase(table));
     if (!IsReadable(tablePointer, sizeof(*tablePointer)) ||
         !IsReadable(*tablePointer, (layout::LanguageContainerIndex + 1) * sizeof(void*)))
     {

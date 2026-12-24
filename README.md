@@ -62,6 +62,43 @@ Call `GameMemory::Initialize(module, MW05::address::PreferredImageBase)` before 
 
 The SDK has no logger or profiler: `Core/Diagnostics.h` lets a mod connect its own during startup.
 
+### Undercover: use the game objects directly
+
+Select `UC08` in `NFSMODSDK_GAMES` and link to `NFSMODSDK::UC08`.
+Validate the supported executable profile before invoking native operations.
+On the game thread, a mechanic can read the local vehicle without any
+Police Career globals:
+
+```cpp
+#include <NFSMODSDK/Game.UC08/Player/IPlayer.h>
+#include <NFSMODSDK/Game.UC08/Vehicle/IVehicle.h>
+
+bool ReadLocalCarPosition(NFSMODSDK::Vector3& result)
+{
+    auto* player = NFSMODSDK::UC08::IPlayer::GetLocal();
+    auto* vehicle = player ? player->GetVehicle() : nullptr;
+    return vehicle && vehicle->IsActive() && vehicle->GetPosition(result);
+}
+```
+
+| To do this | Include under `Game.UC08/` |
+| --- | --- |
+| Read authored event key, start transform or active constraint timer | `Race/GMissionStatus.h` |
+| Check whether the game's loading barrier is still open | `Race/GGameStatus.h` |
+| Request native placement of a local player | `World/LocalPlayerPlacement.h` |
+| Request a native encounter, then find or retire its vehicle | `World/IEncounterMgr.h` |
+| Read device state or edit native bindings | `Input/GameDevice.h` |
+
+These are borrowed game-owned interfaces. After a callback that can replace
+the mission, player or world, resolve the object again. A successful spawn
+request means it was accepted, not that the vehicle is loaded. The game
+profile owns addresses and signatures; the mod owns timing, fallback policy,
+custom content IDs and which hooks it installs.
+
+### Undercover: read-only police speech reference
+
+[Police speech reference](Game.UC08/docs/police-speech-reference.md) lists all 242 stock event descriptors and the RU/EN sample banks. Include `Audio/PoliceSpeechCatalog.h` to look up an event for an existing playback system. The catalog does not play audio or modify game state.
+
 ## Check
 
 ```sh
